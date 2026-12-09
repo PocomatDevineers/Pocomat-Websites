@@ -1,0 +1,464 @@
+[
+  {
+    "viewport": 375,
+    "page": "home",
+    "sourceElements": 157,
+    "rebuiltElements": 157,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "about",
+    "sourceElements": 19,
+    "rebuiltElements": 19,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "courses",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "services",
+    "sourceElements": 26,
+    "rebuiltElements": 26,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "team",
+    "sourceElements": 49,
+    "rebuiltElements": 49,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "portfolio",
+    "sourceElements": 13,
+    "rebuiltElements": 13,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "news",
+    "sourceElements": 5,
+    "rebuiltElements": 5,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "contact",
+    "sourceElements": 14,
+    "rebuiltElements": 14,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "enroll",
+    "sourceElements": 12,
+    "rebuiltElements": 12,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "quote",
+    "sourceElements": 10,
+    "rebuiltElements": 10,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "course/web-development",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "course/ui-ux-design",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "course/graphic-design",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "course/seo-optimization",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "course/custom-app-dev",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "course/ecommerce-solutions",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "service/website-making",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "service/ui-ux-design",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "service/seo-optimization",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "service/graphic-design",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "service/logo-design",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 375,
+    "page": "service/basic-web-services",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "home",
+    "sourceElements": 157,
+    "rebuiltElements": 157,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "about",
+    "sourceElements": 19,
+    "rebuiltElements": 19,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "courses",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "services",
+    "sourceElements": 26,
+    "rebuiltElements": 26,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "team",
+    "sourceElements": 49,
+    "rebuiltElements": 49,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "portfolio",
+    "sourceElements": 13,
+    "rebuiltElements": 13,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "news",
+    "sourceElements": 5,
+    "rebuiltElements": 5,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "contact",
+    "sourceElements": 14,
+    "rebuiltElements": 14,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "enroll",
+    "sourceElements": 12,
+    "rebuiltElements": 12,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "quote",
+    "sourceElements": 10,
+    "rebuiltElements": 10,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "course/web-development",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "course/ui-ux-design",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "course/graphic-design",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "course/seo-optimization",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "course/custom-app-dev",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "course/ecommerce-solutions",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "service/website-making",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "service/ui-ux-design",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "service/seo-optimization",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "service/graphic-design",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "service/logo-design",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 768,
+    "page": "service/basic-web-services",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "home",
+    "sourceElements": 157,
+    "rebuiltElements": 157,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "about",
+    "sourceElements": 19,
+    "rebuiltElements": 19,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "courses",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "services",
+    "sourceElements": 26,
+    "rebuiltElements": 26,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "team",
+    "sourceElements": 49,
+    "rebuiltElements": 49,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "portfolio",
+    "sourceElements": 13,
+    "rebuiltElements": 13,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "news",
+    "sourceElements": 5,
+    "rebuiltElements": 5,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "contact",
+    "sourceElements": 14,
+    "rebuiltElements": 14,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "enroll",
+    "sourceElements": 12,
+    "rebuiltElements": 12,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "quote",
+    "sourceElements": 10,
+    "rebuiltElements": 10,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "course/web-development",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "course/ui-ux-design",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "course/graphic-design",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "course/seo-optimization",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "course/custom-app-dev",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "course/ecommerce-solutions",
+    "sourceElements": 29,
+    "rebuiltElements": 29,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "service/website-making",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "service/ui-ux-design",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "service/seo-optimization",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "service/graphic-design",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "service/logo-design",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  },
+  {
+    "viewport": 1024,
+    "page": "service/basic-web-services",
+    "sourceElements": 18,
+    "rebuiltElements": 18,
+    "differences": []
+  }
+]

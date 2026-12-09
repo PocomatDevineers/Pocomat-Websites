@@ -1,0 +1,23 @@
+{
+  "name": "pocomat-complete",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "postinstall": "node scripts/install.mjs",
+    "install:all": "node scripts/install.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix server run build && npm --prefix website run build && npm --prefix admin run build && node scripts/write-page-html.mjs",
+    "start": "npm --prefix server start",
+    "test": "node --test tests/packaging.test.mjs && npm --prefix website test && npm --prefix admin test && npm --prefix server run build && node --test tests/api.test.mjs tests/admin.test.mjs",
+    "reference:generate": "node scripts/generate-reference.mjs && node scripts/prepare-visual-reference.mjs && node scripts/generate-admin-catalogue.mjs",
+    "admin:setup": "npm --prefix server run admin:setup",
+    "admin:catalogue": "node scripts/generate-admin-catalogue.mjs",
+    "dev:website": "npm --prefix website run dev",
+    "dev:admin": "npm --prefix admin run dev",
+    "dev:server": "npm --prefix server run dev"
+  }
+}

@@ -1,0 +1,194 @@
+{
+  "revision": 0,
+  "pages": {},
+  "collections": {
+    "academy:news": {
+      "managed": false,
+      "items": []
+    },
+    "study:news": {
+      "managed": false,
+      "items": [
+        {
+          "id": "original-0",
+          "title": "News & Notice",
+          "description": "dont drink it too much its hamper",
+          "image": "/assets/reference/a6f5c079a9d380.jpg",
+          "category": "General",
+          "date": "2026-07-23",
+          "status": "published"
+        }
+      ]
+    },
+    "devineers:news": {
+      "managed": false,
+      "items": [
+        {
+          "id": "original-0",
+          "title": "News and Notice 2",
+          "description": "This is the short Description",
+          "image": "/assets/reference/6f0599763e7add.png",
+          "category": "General",
+          "date": "2026-07-23",
+          "status": "published"
+        }
+      ]
+    },
+    "academy:downloads": {
+      "managed": false,
+      "items": []
+    },
+    "study:downloads": {
+      "managed": false,
+      "items": []
+    },
+    "devineers:downloads": {
+      "managed": false,
+      "items": []
+    },
+    "academy:team": {
+      "managed": false,
+      "items": []
+    },
+    "study:team": {
+      "managed": false,
+      "items": []
+    },
+    "devineers:team": {
+      "managed": false,
+      "items": [
+        {
+          "id": "original-0",
+          "title": "Ashim Shrestha",
+          "description": "Branch Chief",
+          "image": "/assets/reference/7e491f3f3c085a.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-1",
+          "title": "Manu",
+          "description": "Designer | Office Work Manager | Content Creator | Marketing Operator",
+          "image": "/assets/reference/5987904a8001e7.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-2",
+          "title": "Manju Chhetri",
+          "description": "Designer | Office Work Manager  ",
+          "image": "/assets/reference/6bd4bbc77d54f8.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-3",
+          "title": "Beeju Bk",
+          "description": "Developer",
+          "image": "/assets/reference/f0573386bdbdc6.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-4",
+          "title": "Pujan Subedi",
+          "description": "Developer",
+          "image": "/assets/reference/88eea549033e05.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-5",
+          "title": "Chadani Singh",
+          "description": "Designer | SEO Person",
+          "image": "/assets/reference/55aef3c7f253ad.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-6",
+          "title": "Rakshit",
+          "description": "Designer | Social Media Handler | Marketing Operator",
+          "image": "/assets/reference/e1833b39633f36.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-7",
+          "title": "Manisha Shrestha",
+          "description": "Designer | Social Media Handler | Office Work Manager | Content Creator",
+          "image": "/assets/reference/e12ef3624b3130.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-8",
+          "title": "Samana Pariyar",
+          "description": "SEO Person",
+          "image": "/assets/reference/c38adc2eb69d04.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-9",
+          "title": "Danu Chhetri",
+          "description": "Designer , Content Creator",
+          "image": "/assets/reference/f2d6ae11f2dca9.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-10",
+          "title": "Ayush Rana Magar",
+          "description": "Social Media Handler | Content Creator | Editor",
+          "image": "/assets/reference/dc492d7d2a446e.jpg",
+          "status": "published"
+        },
+        {
+          "id": "original-11",
+          "title": "Yosoda Magar",
+          "description": "SEO Person",
+          "image": "/assets/reference/c6cf04529a7ff1.jpg",
+          "status": "published"
+        }
+      ]
+    },
+    "academy:portfolio": {
+      "managed": false,
+      "items": []
+    },
+    "study:portfolio": {
+      "managed": false,
+      "items": []
+    },
+    "devineers:portfolio": {
+      "managed": false,
+      "items": [
+        {
+          "id": "original-0",
+          "title": "Pocomat",
+          "description": "Pocomat is a growing organization based in Pokhara, Nepal, focused on education, technology, and digital innovation. ",
+          "image": "/assets/reference/e7619d0c4efda7.png",
+          "category": "Websites",
+          "url": "/",
+          "status": "published"
+        },
+        {
+          "id": "original-1",
+          "title": "PacificBarista",
+          "description": "Pacific Barista Academy, a barista training school on New Road in Pokhara. It's built around expert-led courses with hands-on espresso training and latte art, leading to certification on completion.",
+          "image": "/assets/reference/64f2880fb7b00e.png",
+          "category": "Websites",
+          "url": "https://pacificbarista.com.np/",
+          "status": "published"
+        }
+      ]
+    },
+    "academy:testimonials": {
+      "managed": false,
+      "items": []
+    },
+    "study:testimonials": {
+      "managed": false,
+      "items": []
+    },
+    "devineers:testimonials": {
+      "managed": false,
+      "items": []
+    }
+  },
+  "certificates": [],
+  "certificatesInitialized": false,
+  "media": [],
+  "audit": []
+}

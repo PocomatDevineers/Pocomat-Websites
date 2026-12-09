@@ -1,0 +1,1022 @@
+[
+  {
+    "url": "https://pocomat.com/assets/webdevineers-BKomKG6S.jpg",
+    "local": "/assets/reference/83d967bcd38ac6.jpg",
+    "bytes": 33462,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=github.com&sz=16",
+    "local": "/assets/reference/7a6158c4c0e3e3.png",
+    "bytes": 330,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=figma.com&sz=16",
+    "local": "/assets/reference/ca8778f5ed2bdc.png",
+    "bytes": 278,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=google.com&sz=16",
+    "local": "/assets/reference/8fb6e0a9f711e8.png",
+    "bytes": 397,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=vercel.com&sz=16",
+    "local": "/assets/reference/89442dae042dd0.png",
+    "bytes": 169,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=nextjs.org&sz=16",
+    "local": "/assets/reference/d38a8c8c4c60ac.png",
+    "bytes": 430,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=nodejs.org&sz=16",
+    "local": "/assets/reference/2a3522aff3f6c4.png",
+    "bytes": 341,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=aws.amazon.com&sz=16",
+    "local": "/assets/reference/3f9aaf39198118.png",
+    "bytes": 734,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=500&h=500&fit=crop",
+    "local": "/assets/reference/8903c8c0d43a6e.jpg",
+    "bytes": 54919,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=500&h=500&fit=crop",
+    "local": "/assets/reference/6465775ee44b5a.jpg",
+    "bytes": 63523,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=500&h=500&fit=crop",
+    "local": "/assets/reference/1e521eb3fafc2f.jpg",
+    "bytes": 50896,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1557838923-2985c318be48?w=500&h=500&fit=crop",
+    "local": "/assets/reference/8caac4cdd8646c.jpg",
+    "bytes": 70857,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=500&h=500&fit=crop",
+    "local": "/assets/reference/b431e1b369bf62.jpg",
+    "bytes": 45339,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=500&h=500&fit=crop",
+    "local": "/assets/reference/69619c9450c9c3.jpg",
+    "bytes": 31256,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=500&h=500&fit=crop",
+    "local": "/assets/reference/897e8e948790ed.jpg",
+    "bytes": 64422,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1542744094-3a31f272c490?w=500&h=500&fit=crop",
+    "local": "/assets/reference/2c3a138ddbd8f0.jpg",
+    "bytes": 53452,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784798306/Pocomat%20Computer%20Academy/1784798305524-1d89aa33-634a-45f3-8bbf-4771c8599bb7.jpg",
+    "local": "/assets/reference/7e491f3f3c085a.jpg",
+    "bytes": 111912,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784706838/Pocomat%20Computer%20Academy/1784706836710-4732c1e0-7fef-43cd-8041-c6dee22124af.jpg",
+    "local": "/assets/reference/5987904a8001e7.jpg",
+    "bytes": 230076,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784790925/Pocomat%20Computer%20Academy/1784790925100-753361452_2815592785466428_3780010405846017722_n.jpg",
+    "local": "/assets/reference/6bd4bbc77d54f8.jpg",
+    "bytes": 37296,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784794097/Pocomat%20Computer%20Academy/1784794096744-dotnet_bot.png",
+    "local": "/assets/reference/135896b103ad50.png",
+    "bytes": 93745,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/pocomatgroup-Dfin0LwL.jpg",
+    "local": "/assets/reference/e64a9d35a0cb8f.jpg",
+    "bytes": 485421,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/pocomatroom-DbXQ_sNJ.jpg",
+    "local": "/assets/reference/b59443fc9588f3.jpg",
+    "bytes": 94527,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784799168/Pocomat%20Computer%20Academy/1784799167409-4e4d3589-5586-4667-8393-5588c1e5aa74.jpg",
+    "local": "/assets/reference/f0573386bdbdc6.jpg",
+    "bytes": 52471,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784708180/Pocomat%20Computer%20Academy/1784708178379-2c71aa8e-cd27-4ca4-8bd1-3ceeb1a8263f.jpg",
+    "local": "/assets/reference/88eea549033e05.jpg",
+    "bytes": 1594000,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784790899/Pocomat%20Computer%20Academy/1784790898433-663687632_3047239748803791_6817021837002329634_n.jpg",
+    "local": "/assets/reference/55aef3c7f253ad.jpg",
+    "bytes": 116061,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784790979/Pocomat%20Computer%20Academy/1784790978276-753306080_1022447140429536_5497864305212084371_n.jpg",
+    "local": "/assets/reference/e1833b39633f36.jpg",
+    "bytes": 57977,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784708380/Pocomat%20Computer%20Academy/1784708379400-751870302_1759838332103182_8125255217177587965_n.jpg",
+    "local": "/assets/reference/e12ef3624b3130.jpg",
+    "bytes": 68003,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784705603/Pocomat%20Computer%20Academy/1784705602444-d73c4c6f-4fb2-47b8-be67-e8d7ee177437.jpg",
+    "local": "/assets/reference/c38adc2eb69d04.jpg",
+    "bytes": 50465,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784707013/Pocomat%20Computer%20Academy/1784707011722-b0fc2c7d-0485-4464-8a53-53afbe0c9699.jpg",
+    "local": "/assets/reference/f2d6ae11f2dca9.jpg",
+    "bytes": 90392,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784799187/Pocomat%20Computer%20Academy/1784799186356-5092e575-4bda-4ad0-ad81-8ce8812c4f2e.jpg",
+    "local": "/assets/reference/dc492d7d2a446e.jpg",
+    "bytes": 236042,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784707165/Pocomat%20Computer%20Academy/1784707164241-c2d109f6-148e-4aae-b99e-ff31fb657891.jpg",
+    "local": "/assets/reference/c6cf04529a7ff1.jpg",
+    "bytes": 256084,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1787814736/Pocomat%20Computer%20Academy/1787814735025-Screenshot%202026-08-27%20125209.png",
+    "local": "/assets/reference/e7619d0c4efda7.png",
+    "bytes": 507695,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1787815182/Pocomat%20Computer%20Academy/1787815180636-Screenshot%202026-08-27%20130428.png",
+    "local": "/assets/reference/64f2880fb7b00e.png",
+    "bytes": 1447736,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1784799282/Pocomat%20Computer%20Academy/1784799281515-dotnet_bot.png",
+    "local": "/assets/reference/6f0599763e7add.png",
+    "bytes": 93745,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=1200&h=600&fit=crop",
+    "local": "/assets/reference/7eac3c4bc67601.jpg",
+    "bytes": 90356,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=600&h=400&fit=crop",
+    "local": "/assets/reference/92e01b2a7e60ef.jpg",
+    "bytes": 37214,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=400&h=300&fit=crop",
+    "local": "/assets/reference/a30d92cc1d922d.jpg",
+    "bytes": 25770,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?w=400&h=300&fit=crop",
+    "local": "/assets/reference/ccc5217ae1c28d.jpg",
+    "bytes": 35213,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=400&h=300&fit=crop",
+    "local": "/assets/reference/840000b50a47a9.jpg",
+    "bytes": 29941,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1504639725590-34d0984388bd?w=400&h=300&fit=crop",
+    "local": "/assets/reference/f3c07be3078a92.jpg",
+    "bytes": 29173,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=1200&h=600&fit=crop",
+    "local": "/assets/reference/7a9e17e9c1530b.jpg",
+    "bytes": 73094,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&h=400&fit=crop",
+    "local": "/assets/reference/9ca5559aa3ee6b.jpg",
+    "bytes": 46026,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1563013544-824ae1b704d3?w=400&h=300&fit=crop",
+    "local": "/assets/reference/aa3d93b68db1be.jpg",
+    "bytes": 20673,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&h=300&fit=crop",
+    "local": "/assets/reference/ac0071d4ced1aa.jpg",
+    "bytes": 28973,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=400&h=300&fit=crop",
+    "local": "/assets/reference/977e4a95ded864.jpg",
+    "bytes": 27293,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=1200&h=600&fit=crop",
+    "local": "/assets/reference/6516a1e96a2f8d.jpg",
+    "bytes": 132978,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=600&h=400&fit=crop",
+    "local": "/assets/reference/7c1d1a8842ed4d.jpg",
+    "bytes": 59677,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1626785774573-4b799315345d?w=400&h=300&fit=crop",
+    "local": "/assets/reference/a957d32af2cdc7.jpg",
+    "bytes": 32348,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=400&h=300&fit=crop",
+    "local": "/assets/reference/822735674d576e.jpg",
+    "bytes": 36744,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1558655146-9f40138edfeb?w=400&h=300&fit=crop",
+    "local": "/assets/reference/dc3562572ab62c.jpg",
+    "bytes": 31588,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1557838923-2985c318be48?w=1200&h=600&fit=crop",
+    "local": "/assets/reference/ecb5e81b90d89b.jpg",
+    "bytes": 205446,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&h=400&fit=crop",
+    "local": "/assets/reference/0f7e7f306c92b5.jpg",
+    "bytes": 46627,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1557838923-2985c318be48?w=400&h=300&fit=crop",
+    "local": "/assets/reference/adc696a8ae8caa.jpg",
+    "bytes": 33354,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1551288049-bebda4e38f71?w=400&h=300&fit=crop",
+    "local": "/assets/reference/d5dc92d82c736f.jpg",
+    "bytes": 32081,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1561070791-2526d30994b5?w=1200&h=600&fit=crop",
+    "local": "/assets/reference/3a57430bcb5e49.jpg",
+    "bytes": 131695,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1586717791821-3f44a563fa4c?w=600&h=400&fit=crop",
+    "local": "/assets/reference/f28df12867981a.jpg",
+    "bytes": 47039,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1545235617-9465d2a55698?w=400&h=300&fit=crop",
+    "local": "/assets/reference/5b92adf8c4723a.jpg",
+    "bytes": 38755,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1627398242454-45a1465c2479?w=1200&h=600&fit=crop",
+    "local": "/assets/reference/88923582f941d7.jpg",
+    "bytes": 102597,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1555066931-4365d14bab8c?w=600&h=400&fit=crop",
+    "local": "/assets/reference/f769490eeb780e.jpg",
+    "bytes": 39163,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1547658719-da2b51169166?w=400&h=300&fit=crop",
+    "local": "/assets/reference/d6169dbd1a6e51.jpg",
+    "bytes": 41337,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1517694712202-14dd9538aa97?w=400&h=300&fit=crop",
+    "local": "/assets/reference/bb6fcb3382b431.jpg",
+    "bytes": 24323,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/logo-PgIPW1g9.jpg",
+    "local": "/assets/reference/ef7d7354fbc9a5.jpg",
+    "bytes": 21946,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/abroadLogo-DDbvEMwH.jpg",
+    "local": "/assets/reference/e2633c79292ed4.jpg",
+    "bytes": 48264,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=ielts.org&sz=16",
+    "local": "/assets/reference/3edbec526bd692.png",
+    "bytes": 470,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=pearsonpte.com&sz=16",
+    "local": "/assets/reference/fb4b28e53d9893.png",
+    "bytes": 338,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=ets.org&sz=16",
+    "local": "/assets/reference/fe5ce8705dc08d.png",
+    "bytes": 312,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=jlpt.jp&sz=16",
+    "local": "/assets/reference/cd6918d5105071.png",
+    "bytes": 340,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=jpf.go.jp&sz=16",
+    "local": "/assets/reference/f23cc7a276fb9a.png",
+    "status": "failed",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=cambridgeenglish.org&sz=16",
+    "local": "/assets/reference/cdd94965983555.png",
+    "bytes": 823,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=usa.gov&sz=16",
+    "local": "/assets/reference/72d308af6515c1.png",
+    "bytes": 367,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=canada.ca&sz=16",
+    "local": "/assets/reference/e622f02e095e60.png",
+    "bytes": 855,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=australia.gov.au&sz=16",
+    "local": "/assets/reference/6d97eb3e2c0900.png",
+    "bytes": 222,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=gov.uk&sz=16",
+    "local": "/assets/reference/f766d7738b6a06.png",
+    "bytes": 229,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=japan.go.jp&sz=16",
+    "local": "/assets/reference/9906e6e9fdf2f0.png",
+    "bytes": 254,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=govt.nz&sz=16",
+    "local": "/assets/reference/1eb59cdebecd75.png",
+    "status": "failed",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=europa.eu&sz=16",
+    "local": "/assets/reference/e220325e5d1a50.png",
+    "bytes": 180,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1782295724/Pocomat%20Computer%20Academy/1782295723350-msword.png",
+    "local": "/assets/reference/57eee0e8141ba9.png",
+    "bytes": 101204,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/europebg-D0HqZGWm.jpg",
+    "local": "/assets/reference/3984258facafd2.jpg",
+    "bytes": 48191,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/europe-DHImYpkf.jpg",
+    "local": "/assets/reference/1099788582e30e.jpg",
+    "bytes": 52548,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/ukbg-CrLCGmWz.jpg",
+    "local": "/assets/reference/adea6eaebe6b89.jpg",
+    "bytes": 194202,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/uk-CTJ49PbM.jpg",
+    "local": "/assets/reference/9c131a9fd77e5e.jpg",
+    "bytes": 89857,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/australiabg-Cy6_biCb.jpg",
+    "local": "/assets/reference/622f66621ae21d.jpg",
+    "bytes": 137406,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/australia-DZyJznhE.jpg",
+    "local": "/assets/reference/26455fd2a6f00b.jpg",
+    "bytes": 6299,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/canadabg-IgmOCQPg.jpg",
+    "local": "/assets/reference/7dffd421ec231e.jpg",
+    "bytes": 177391,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/canada-fT9pFJLV.jpg",
+    "local": "/assets/reference/24c92f0b5b9d4b.jpg",
+    "bytes": 42985,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/japanbg-BXclnJ3i.jpg",
+    "local": "/assets/reference/2dad17ed214b0a.jpg",
+    "bytes": 348372,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/japan-NsZlByfD.jpg",
+    "local": "/assets/reference/f848c789787076.jpg",
+    "bytes": 36931,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/usabg-WLMIe1UB.jpg",
+    "local": "/assets/reference/5713bf822dbf85.jpg",
+    "bytes": 84968,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/usa-FGCPwWeJ.jpg",
+    "local": "/assets/reference/7d569ac3ba3e9a.jpg",
+    "bytes": 83509,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-m__lTmi2.jpg",
+    "local": "/assets/reference/f8b4ed37fb2bd8.jpg",
+    "bytes": 206269,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/overview-DfOfzihX.jpg",
+    "local": "/assets/reference/e435f480dfd565.jpg",
+    "bytes": 293547,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g1-DDvGlQxs.jpg",
+    "local": "/assets/reference/7b7de64c15cbc3.jpg",
+    "bytes": 118906,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g3-DIJH6Cbh.jpg",
+    "local": "/assets/reference/89959f3bd2e27c.jpg",
+    "bytes": 128100,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g4-DQxKZZhB.jpg",
+    "local": "/assets/reference/0b279cf78eb989.jpg",
+    "bytes": 100489,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-CHdu_RKW.jpg",
+    "local": "/assets/reference/277400cdf2db29.jpg",
+    "bytes": 114413,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g2-C2CrcIA6.jpg",
+    "local": "/assets/reference/81949010c29e2b.jpg",
+    "bytes": 136001,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g4-Dt2hsZe1.jpg",
+    "local": "/assets/reference/c07572d6f5b25d.jpg",
+    "bytes": 64446,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-C07mA55l.jpg",
+    "local": "/assets/reference/9cc53c4f29f241.jpg",
+    "bytes": 267782,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g1-tGLJl9Z7.jpg",
+    "local": "/assets/reference/089531bb317e7a.jpg",
+    "bytes": 82054,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g1-EUyGOCE3.jpg",
+    "local": "/assets/reference/e56990ca952656.jpg",
+    "bytes": 121168,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g2-DaG_R3Um.jpg",
+    "local": "/assets/reference/07b9fbd67c7c38.jpg",
+    "bytes": 75129,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g3-qrdASM-s.jpg",
+    "local": "/assets/reference/edb3ed4837008e.jpg",
+    "bytes": 142071,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g4-D1DQCZhh.jpg",
+    "local": "/assets/reference/ad2b74d2589020.jpg",
+    "bytes": 381573,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g4-BwQLo1jX.jpg",
+    "local": "/assets/reference/112c14fcf9d502.jpg",
+    "bytes": 147259,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g2-CVP3kFhC.jpg",
+    "local": "/assets/reference/c9ad3dd29c708e.jpg",
+    "bytes": 214225,
+    "status": "saved"
+  },
+  {
+    "url": "https://res.cloudinary.com/dv6ozbosf/image/upload/v1782295770/Pocomat%20Computer%20Academy/1782295770151-OIP.jpg",
+    "local": "/assets/reference/a6f5c079a9d380.jpg",
+    "bytes": 9267,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-CfSg896c.jpg",
+    "local": "/assets/reference/c96d36fcd18e84.jpg",
+    "bytes": 94855,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g4-BWTyiImC.jpg",
+    "local": "/assets/reference/ed352729752fb6.jpg",
+    "bytes": 89928,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g4-BLk3uHoS.jpg",
+    "local": "/assets/reference/642c00eef88557.jpg",
+    "bytes": 86626,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-F308bVlB.jpg",
+    "local": "/assets/reference/0310ca2214d308.jpg",
+    "bytes": 141137,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/overview-_kOF67uf.jpg",
+    "local": "/assets/reference/5b0d2d6ee88da4.jpg",
+    "bytes": 67293,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g1-B6sYezt7.jpg",
+    "local": "/assets/reference/82945b46057eae.jpg",
+    "bytes": 72366,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g3-CfgiXAs9.jpg",
+    "local": "/assets/reference/5701fe2be736c2.jpg",
+    "bytes": 96305,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g4-C4Ivavkj.jpg",
+    "local": "/assets/reference/874fc796ee7787.jpg",
+    "bytes": 58081,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-DrAnuY6I.jpg",
+    "local": "/assets/reference/2ceb2bbef1ba09.jpg",
+    "bytes": 107751,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g2-DfvRIIil.jpg",
+    "local": "/assets/reference/4e7e134cc8a5c9.jpg",
+    "bytes": 46226,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-sm0oM1s9.jpg",
+    "local": "/assets/reference/b5dcbcda0377ab.jpg",
+    "bytes": 133296,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/overview-CfGrO96L.jpg",
+    "local": "/assets/reference/321f7a77d4c974.jpg",
+    "bytes": 59198,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g1-Bu7mzyUC.jpg",
+    "local": "/assets/reference/49d25cac30b8da.jpg",
+    "bytes": 109876,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g3-CT5WmVqI.jpg",
+    "local": "/assets/reference/12560547bcef70.jpg",
+    "bytes": 73468,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g4-DNYzz4IW.jpg",
+    "local": "/assets/reference/b3e182c18277a5.jpg",
+    "bytes": 55715,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=microsoft.com&sz=16",
+    "local": "/assets/reference/e1fcc8536e5736.png",
+    "bytes": 123,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=adobe.com&sz=16",
+    "local": "/assets/reference/cf8e22649b5a35.png",
+    "bytes": 402,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=quickbooks.intuit.com&sz=16",
+    "local": "/assets/reference/74104e694787cc.png",
+    "bytes": 264,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=psc.gov.np&sz=16",
+    "local": "/assets/reference/81c64193719c76.png",
+    "bytes": 660,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=studyabroad.com&sz=16",
+    "local": "/assets/reference/2c019bcd781284.png",
+    "bytes": 500,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=khanacademy.org&sz=16",
+    "local": "/assets/reference/834a245e0f2f09.png",
+    "bytes": 298,
+    "status": "saved"
+  },
+  {
+    "url": "https://www.google.com/s2/favicons?domain=ocr.gov.np&sz=16",
+    "local": "/assets/reference/5038a9fb89b3f7.png",
+    "bytes": 643,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=500&h=500&fit=crop",
+    "local": "/assets/reference/9c55f3e23c94e6.jpg",
+    "bytes": 40812,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1506784983877-45594efa4cbe?w=500&h=500&fit=crop",
+    "local": "/assets/reference/065d1b8851ef58.jpg",
+    "bytes": 39444,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=500&h=500&fit=crop",
+    "local": "/assets/reference/12650ab0ebc7f4.jpg",
+    "bytes": 49407,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1554224155-8d04cb21cd6c?w=500&h=500&fit=crop",
+    "local": "/assets/reference/3c2c046aaef49a.jpg",
+    "bytes": 37284,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1577896851231-70ef18881754?w=500&h=500&fit=crop",
+    "local": "/assets/reference/bb114674066e51.jpg",
+    "bytes": 69918,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1544383835-bda2bc66a55d?w=500&h=500&fit=crop",
+    "local": "/assets/reference/7d53ac95a36440.jpg",
+    "bytes": 88384,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-CBO0w3Gt.jpg",
+    "local": "/assets/reference/597fd58021b22d.jpg",
+    "bytes": 77684,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/overview-DPM3XuhV.jpg",
+    "local": "/assets/reference/83a1dc341c96c2.jpg",
+    "bytes": 31130,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/tally-DIdDufJA.png",
+    "local": "/assets/reference/3d00a6a12d6045.png",
+    "bytes": 76818,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/swastik-CTlJbU9m.png",
+    "local": "/assets/reference/0b778ccae2971a.png",
+    "bytes": 638487,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/busy-Cv-ahX_X.png",
+    "local": "/assets/reference/68965f82af373b.png",
+    "bytes": 209358,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/finpro-DTIOi_N7.jpg",
+    "local": "/assets/reference/89556d91b100f0.jpg",
+    "bytes": 55205,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-BHJzVlAq.jpg",
+    "local": "/assets/reference/7042495082ca97.jpg",
+    "bytes": 221964,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/overview-BBPs_w-l.jpg",
+    "local": "/assets/reference/c7a1657771a0c1.jpg",
+    "bytes": 74712,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/sqlqueries-xM5L71Fr.jpg",
+    "local": "/assets/reference/5d4a49c26d8be9.jpg",
+    "bytes": 52801,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/oracle-fGrb8uHS.png",
+    "local": "/assets/reference/e0b638215fe3e3.png",
+    "bytes": 120146,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/phpprotocol-qLirHAtB.jpg",
+    "local": "/assets/reference/a2121e58dafa93.jpg",
+    "bytes": 31746,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-BA1G__fg.jpg",
+    "local": "/assets/reference/d4647dba1e9a56.jpg",
+    "bytes": 116214,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/overview-nFqoX_0G.jpg",
+    "local": "/assets/reference/590df2053aa9c1.jpg",
+    "bytes": 36729,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g1-CH_sVXZ5.jpg",
+    "local": "/assets/reference/99bb131b709a12.jpg",
+    "bytes": 30644,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g2-Du2aevjK.jpg",
+    "local": "/assets/reference/5414fe3f2a1873.jpg",
+    "bytes": 41393,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g3-DjLYKzrH.jpg",
+    "local": "/assets/reference/76a9e94d243f0a.jpg",
+    "bytes": 26956,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/g4-BrsvbFsg.jpg",
+    "local": "/assets/reference/ba106afbb248ef.jpg",
+    "bytes": 29602,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-CSp5tkCv.jpg",
+    "local": "/assets/reference/1f3efe497831f4.jpg",
+    "bytes": 22590,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/overview-CkJTUBcx.jpg",
+    "local": "/assets/reference/7064cf30141c58.jpg",
+    "bytes": 70468,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/loksewa1-om8HPz3E.png",
+    "local": "/assets/reference/e595d79b038c30.png",
+    "bytes": 42304,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/loksewa2-CPE1C-8F.jpg",
+    "local": "/assets/reference/3592bc790c9cce.jpg",
+    "bytes": 81905,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/loksewa3-CggHnSVz.jpg",
+    "local": "/assets/reference/19bebc60452112.jpg",
+    "bytes": 75576,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/loksewa4-C5RaRqAk.jpg",
+    "local": "/assets/reference/5c79cad64177e3.jpg",
+    "bytes": 79048,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-BKxcaOqx.jpg",
+    "local": "/assets/reference/d4ea9ec0ffa6dd.jpg",
+    "bytes": 67410,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/overview-BU9ldW8r.jpg",
+    "local": "/assets/reference/dd674d8ffff901.jpg",
+    "bytes": 36097,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/office1-8FEo7enb.jpg",
+    "local": "/assets/reference/22ab8c52c7f34f.jpg",
+    "bytes": 61688,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/office2-Ccn19K8W.jpg",
+    "local": "/assets/reference/2b046e6e8e6a39.jpg",
+    "bytes": 66163,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/office4-hiWFi3hU.jpg",
+    "local": "/assets/reference/261bbc00c02f3f.jpg",
+    "bytes": 46191,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/office5-CI-Arige.jpg",
+    "local": "/assets/reference/3f428f0ed102a6.jpg",
+    "bytes": 42219,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/hero-DjVZWiJ5.jpg",
+    "local": "/assets/reference/c1f4c39a531f6c.jpg",
+    "bytes": 83744,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/overview-BCSJ_aGV.jpg",
+    "local": "/assets/reference/bea01c276378ea.jpg",
+    "bytes": 34221,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/msexcel-dp30pvlZ.jpg",
+    "local": "/assets/reference/b04d9e97415764.jpg",
+    "bytes": 25687,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/mspowerpoint-CDG18CrC.jpg",
+    "local": "/assets/reference/2fa018cd20bc30.jpg",
+    "bytes": 20236,
+    "status": "saved"
+  },
+  {
+    "url": "https://pocomat.com/assets/typing-DB9DviEl.jpg",
+    "local": "/assets/reference/a5494ae6854713.jpg",
+    "bytes": 82279,
+    "status": "saved"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1558618666-fcd25c85f82e?w=400&h=300&fit=crop",
+    "local": "/assets/reference/2c73dcb50bd39f.jpg",
+    "status": "failed",
+    "error": "HTTP Error 404: Not Found"
+  },
+  {
+    "url": "https://images.unsplash.com/photo-1432889821006-3149403d8c2f?w=400&h=300&fit=crop",
+    "local": "/assets/reference/abb0ca219f10be.jpg",
+    "status": "failed",
+    "error": "HTTP Error 404: Not Found"
+  }
+]
