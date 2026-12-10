@@ -1,7 +1,7 @@
 # See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
 
-# dependencies
-/node_modules
+# dependencies (in every folder: website/, admin/, ...)
+node_modules/
 /.pnp
 .pnp.*
 .yarn/*
@@ -17,8 +17,9 @@
 /.next/
 /out/
 
-# production
+# production builds (made by "npm run build")
 /build
+dist/
 
 # misc
 .DS_Store
