@@ -55,12 +55,13 @@ export function loadConfig(env = process.env): Config {
     mongoUri: env.MONGO_URI || "mongodb://127.0.0.1:27017/pocomat",
     origins: [
       ...new Set([
-        "http://localhost:5173",
-        "http://127.0.0.1:5173",
-        "http://localhost:5174",
-        "http://127.0.0.1:5174",
-        "http://localhost:4173",
-        "http://127.0.0.1:4173",
+        // Local development servers: never trusted in production.
+        ...(production
+          ? []
+          : [5173, 5174, 4173].flatMap((port) => [
+              `http://localhost:${port}`,
+              `http://127.0.0.1:${port}`,
+            ])),
         "https://pocomat.com",
         "https://www.pocomat.com",
         "https://pocomat-frontend.vercel.app",

@@ -85,12 +85,11 @@ test("each study dropdown opens independently and mobile menu closes after navig
   await screen.findByRole("heading", { name: /Study Abroad/ });
   const destination = screen.getByRole("button", {
     name: "Destinations",
-    exact: true,
   });
   await user.click(destination);
   expect(destination.nextElementSibling?.className).toContain("opacity-100");
   await user.click(
-    screen.getByRole("button", { name: "Languages", exact: true }),
+    screen.getByRole("button", { name: "Languages" }),
   );
   expect(destination.nextElementSibling?.className).toContain("opacity-0");
   const toggle = screen.getByRole("button", { name: "Toggle menu" });
@@ -142,7 +141,6 @@ test("consultation modal opens, sends only to the local API, and closes with Esc
   await user.click(
     await screen.findByRole("button", {
       name: "Book Consultation",
-      exact: true,
     }),
   );
   await user.type(

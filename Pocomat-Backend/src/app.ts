@@ -15,6 +15,7 @@ import { createMediaStore } from "./lib/media.js";
 import { createNotifier } from "./lib/notify.js";
 import { renderPageHead, type PageMeta } from "./lib/seo.js";
 import { CmsPage, Meta } from "./models/cms.js";
+import { databaseReady } from "./db.js";
 import { adminRouter, catalogue } from "./routes/admin.js";
 import { resourceRouter, resources } from "./routes/resources.js";
 import { uploadRouter } from "./routes/upload.js";
@@ -86,9 +87,18 @@ export function createApp(options: AppOptions = {}) {
       },
     }),
   );
+  // Health check: 200 when the database is connected, 503 when it is not.
+  app.get("/api/health", (_req, res) => {
+    const ok = databaseReady();
+    res.status(ok ? 200 : 503).json({ status: ok ? "ok" : "error", database: ok ? "connected" : "disconnected" });
+  });
+  // Without a database no API call can work: answer at once with a clear message.
+  app.use("/api", (_req, res, next) => {
+    if (databaseReady()) return next();
+    res.status(503).json({ message: "The database is not connected. Please try again in a moment." });
+  });
   app.use("/api/admin", adminRouter({ auth, gate, media, loginLimit: config.loginLimit }));
   app.use("/api/upload", uploadRouter({ gate, media }));
-  app.get("/api/health", (_req, res) => res.json({ status: "ok" }));
 
   // Page text that admins changed in the page editor, for the public website.
   app.get("/api/content", async (_req, res) => {
@@ -144,7 +154,8 @@ export function createApp(options: AppOptions = {}) {
       const [html, registry, overrides] = await Promise.all([
         readFile(path.join(websiteDist, "index.html"), "utf8"),
         readFile(routesFile, "utf8"),
-        CmsPage.find({ title: { $nin: ["", null] } }).select("path title").lean(),
+        // Page titles changed in the admin (skipped while the database is down).
+        databaseReady() ? CmsPage.find({ title: { $nin: ["", null] } }).select("path title").lean() : [],
       ]);
       const pages = JSON.parse(registry) as PageMeta[];
       for (const page of pages) {

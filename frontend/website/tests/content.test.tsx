@@ -5,6 +5,7 @@ import {
   ContentProvider,
   ManagedCollection,
   toItem,
+  type PublicContent,
 } from "../src/content/ContentProvider";
 test("published items from the API replace the original section", async () => {
   const fetcher = vi.spyOn(globalThis, "fetch").mockImplementation(
@@ -104,7 +105,7 @@ test("page overrides update text safely and keep canonical tags intact", async (
   fetcher.mockRestore();
 });
 test("mixed heading text edits preserve the styled span and restore the original", async () => {
-  let content = {
+  let content: PublicContent = {
     revision: 1,
     pages: {
       "/computeracademy-about": {
@@ -117,7 +118,6 @@ test("mixed heading text edits preserve the styled span and restore the original
         },
       },
     },
-    collections: {},
   };
   const fetcher = vi
     .spyOn(globalThis, "fetch")
@@ -143,7 +143,7 @@ test("mixed heading text edits preserve the styled span and restore the original
     ),
   );
   expect(screen.getByText("Styled accent").tagName).toBe("SPAN");
-  content = { revision: 2, pages: {}, collections: {} };
+  content = { revision: 2, pages: {} };
   window.dispatchEvent(new Event("focus"));
   await waitFor(() =>
     expect(screen.getByRole("heading").textContent).toBe(

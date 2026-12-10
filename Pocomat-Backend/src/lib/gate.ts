@@ -1,10 +1,16 @@
 // Checks that a request comes from a signed-in admin of the right section,
 // and that changes carry the CSRF token from the sign-in response.
+import { timingSafeEqual } from "node:crypto";
 import type { NextFunction, Request, RequestHandler, Response } from "express";
 import type { Section } from "../sections.js";
 import type { AdminSession, Auth } from "./auth.js";
 
 const SAFE = ["GET", "HEAD", "OPTIONS"];
+// Compares in constant time, so the response time does not leak the token.
+const sameToken = (given: string | undefined, expected: string) =>
+  !!given &&
+  given.length === expected.length &&
+  timingSafeEqual(Buffer.from(given), Buffer.from(expected));
 
 export function createGate(auth: Auth) {
   async function current(req: Request, res: Response): Promise<AdminSession | null> {
@@ -29,7 +35,7 @@ export function createGate(auth: Auth) {
       });
       return null;
     }
-    if (!SAFE.includes(req.method) && req.get("x-csrf-token") !== session.csrf) {
+    if (!SAFE.includes(req.method) && !sameToken(req.get("x-csrf-token"), session.csrf)) {
       res.status(403).json({ message: "Session verification failed. Refresh and try again." });
       return null;
     }

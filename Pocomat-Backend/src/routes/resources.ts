@@ -196,10 +196,17 @@ export function resourceRouter(
     });
     if (def.studentModel) {
       router.put("/:id/accept", admin, async (req, res) => {
-        const doc = await byId(String(req.params.id));
-        if (!doc) return void notFound(res);
-        if (doc.status === "accepted") {
-          res.status(409).json({ message: "This enrollment is already accepted." });
+        if (!mongoose.isValidObjectId(req.params.id)) return void notFound(res);
+        // One atomic step: only the request that changes the status creates the student.
+        const doc = await def.model.findOneAndUpdate(
+          { _id: req.params.id, status: { $ne: "accepted" } },
+          { status: "accepted", rejectedAt: null },
+          { returnDocument: "after" },
+        );
+        if (!doc) {
+          if (await def.model.exists({ _id: req.params.id }))
+            res.status(409).json({ message: "This enrollment is already accepted." });
+          else notFound(res);
           return;
         }
         const student = await def.studentModel!.create({
@@ -207,9 +214,6 @@ export function resourceRouter(
           program: doc.course,
           verified: true,
         });
-        doc.status = "accepted";
-        doc.rejectedAt = null;
-        await doc.save();
         await logAction(res.locals.admin, `Accepted enrollment: ${doc.fullName}`);
         res.json({ enrollment: doc, student });
       });

@@ -141,6 +141,7 @@ export async function startHarness(
     smtpLogins,
     uploads,
     mediaDir,
+    mongoUri: mongo.getUri(),
     advance(ms: number) {
       now += ms;
     },

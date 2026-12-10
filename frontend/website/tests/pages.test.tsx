@@ -121,7 +121,6 @@ test("all eight course cards use the original parent-course destinations", async
   expect(
     await screen.findByRole("heading", {
       name: "Web Development",
-      exact: true,
     }),
   ).toBeTruthy();
 });
@@ -131,7 +130,7 @@ test("service detail and return navigation preserve included features", async ()
   await screen.findByRole("heading", { name: "Our Services" });
   await user.click(screen.getByRole("button", { name: /Website Making/ }));
   expect(
-    screen.getByRole("heading", { name: "Website Making", exact: true }),
+    screen.getByRole("heading", { name: "Website Making" }),
   ).toBeTruthy();
   expect(screen.getByText("Free SSL certificate")).toBeTruthy();
   await user.click(
@@ -144,7 +143,7 @@ test("portfolio categories retain the original empty state", async () => {
   open(ROUTES.PORTFOLIO);
   await screen.findByRole("heading", { name: "Our Portfolio" });
   await user.click(
-    screen.getByRole("button", { name: "Mobile Apps", exact: true }),
+    screen.getByRole("button", { name: "Mobile Apps" }),
   );
   expect(
     screen.getByText("No projects found in this category yet."),
@@ -154,7 +153,7 @@ test("portfolio categories retain the original empty state", async () => {
 test("course inquiry goes to the original contact page", async () => {
   const user = userEvent.setup();
   open(coursePath("web-development"));
-  await screen.findByRole("heading", { name: "Web Development", exact: true });
+  await screen.findByRole("heading", { name: "Web Development" });
   await user.click(screen.getByRole("button", { name: "Send Inquiry" }));
   expect(
     await screen.findByRole("heading", { name: /Get in Touch/ }),
@@ -186,7 +185,6 @@ test("menu closes after navigation", async () => {
   await user.click(
     within(screen.getByRole("navigation")).getAllByRole("link", {
       name: "About Us",
-      exact: true,
     })[0],
   );
   await screen.findByRole("heading", { name: /Crafting/ });
