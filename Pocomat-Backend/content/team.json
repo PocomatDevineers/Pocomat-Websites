@@ -1,0 +1,86 @@
+[
+  {
+    "name": "Ashim Shrestha",
+    "role": "Branch Chief",
+    "specialization": "Leadership",
+    "image": "/assets/reference/7e491f3f3c085a.jpg",
+    "order": 1
+  },
+  {
+    "name": "Manu",
+    "role": "Designer | Office Work Manager | Content Creator | Marketing Operator",
+    "specialization": "UI/UX",
+    "image": "/assets/reference/5987904a8001e7.jpg",
+    "order": 2
+  },
+  {
+    "name": "Manju Chhetri",
+    "role": "Designer | Office Work Manager",
+    "specialization": "UI/UX",
+    "image": "/assets/reference/6bd4bbc77d54f8.jpg",
+    "order": 3
+  },
+  {
+    "name": "Beeju Bk",
+    "role": "Developer",
+    "specialization": "MERN Stack Development",
+    "image": "/assets/reference/f0573386bdbdc6.jpg",
+    "order": 4
+  },
+  {
+    "name": "Pujan Subedi",
+    "role": "Developer",
+    "specialization": "MERN Stack Development",
+    "image": "/assets/reference/88eea549033e05.jpg",
+    "order": 5
+  },
+  {
+    "name": "Chadani Singh",
+    "role": "Designer | SEO Person",
+    "specialization": "Designing",
+    "image": "/assets/reference/55aef3c7f253ad.jpg",
+    "order": 6
+  },
+  {
+    "name": "Rakshit",
+    "role": "Designer | Social Media Handler | Marketing Operator",
+    "specialization": "",
+    "image": "/assets/reference/e1833b39633f36.jpg",
+    "order": 7
+  },
+  {
+    "name": "Manisha Shrestha",
+    "role": "Designer | Social Media Handler | Office Work Manager | Content Creator",
+    "specialization": "UI/UX",
+    "image": "/assets/reference/e12ef3624b3130.jpg",
+    "order": 8
+  },
+  {
+    "name": "Samana Pariyar",
+    "role": "SEO Person",
+    "specialization": "SEO Optimization",
+    "image": "/assets/reference/c38adc2eb69d04.jpg",
+    "order": 9
+  },
+  {
+    "name": "Danu Chhetri",
+    "role": "Designer , Content Creator",
+    "specialization": "UI/UX",
+    "image": "/assets/reference/f2d6ae11f2dca9.jpg",
+    "order": 10
+  },
+  {
+    "name": "Ayush Rana Magar",
+    "role": "Social Media Handler | Content Creator | Editor",
+    "specialization": "Editing",
+    "image": "/assets/reference/dc492d7d2a446e.jpg",
+    "order": 11
+  },
+  {
+    "name": "Yosoda Magar",
+    "role": "SEO Person",
+    "specialization": "SEO Optimization",
+    "image": "/assets/reference/c6cf04529a7ff1.jpg",
+    "order": 12
+  }
+]

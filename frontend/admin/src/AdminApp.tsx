@@ -2,7 +2,6 @@ import {
   useEffect,
   useLayoutEffect,
   useState,
-  type FormEvent,
   type ReactNode,
 } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
@@ -16,6 +15,10 @@ import {
   PanelsTopLeft,
   MessageSquare,
   GraduationCap,
+  BadgeCheck,
+  BookOpen,
+  Briefcase,
+  ShieldCheck,
   Image,
   History,
   LogOut,
@@ -23,25 +26,34 @@ import {
   RefreshCw,
   Menu,
   X,
-  Plus,
   Save,
   Search,
   Sun,
   Moon,
+  Trash2,
+  Check,
+  Ban,
+  MailOpen,
+  Mail,
+  UserPlus,
 } from "lucide-react";
 import AdminLogin, { sectionInfo, type AdminSection } from "./AdminLogin";
 import {
   publicPath,
   adminApi,
+  dataApi,
+  setCsrf,
   message,
   downloadFile,
   type Session,
   type AdminState,
+  type AdminAccount,
   type Page,
-  type Entry,
-  type Certificate,
   type RequestEntry,
 } from "./api";
+import { MediaField, type Upload } from "./MediaField";
+import { ResourceEditor } from "./ResourceEditor";
+import { kindsFor } from "./resources";
 import "./admin.css";
 type Perform = (
   method: string,
@@ -49,20 +61,19 @@ type Perform = (
   data?: unknown,
   versioned?: boolean,
 ) => Promise<boolean>;
-type Upload = (file: File) => Promise<string>;
-const tabs = [
-  ["dashboard", "Overview", LayoutDashboard],
-  ["requests", "Requests", Inbox],
-  ["pages", "Page editor", Files],
-  ["news", "News & notices", Newspaper],
-  ["downloads", "Downloads", Download],
-  ["team", "Team", Users],
-  ["portfolio", "Portfolio", PanelsTopLeft],
-  ["testimonials", "Testimonials", MessageSquare],
-  ["certificates", "Certificates", GraduationCap],
-  ["media", "Media library", Image],
-  ["activity", "Activity", History],
-] as const;
+// Runs an action on a resource endpoint (e.g. accept an enrollment).
+type Act = (method: string, url: string, data?: unknown) => Promise<boolean>;
+const kindIcons: Record<string, typeof Inbox> = {
+  courses: BookOpen,
+  services: Briefcase,
+  team: Users,
+  portfolio: PanelsTopLeft,
+  news: Newspaper,
+  testimonials: MessageSquare,
+  downloads: Download,
+  students: GraduationCap,
+  certificates: BadgeCheck,
+};
 export default function AdminApp() {
   const { pathname } = useLocation(),
     navigate = useNavigate();
@@ -113,6 +124,8 @@ export default function AdminApp() {
   }, [section]);
   useEffect(() => {
     setMenu(false);
+    setNotice("");
+    setError("");
   }, [pathname]);
   async function refresh() {
     const [state, fields] = await Promise.all([
@@ -128,9 +141,9 @@ export default function AdminApp() {
   }
   useEffect(() => {
     if (session?.authenticated) {
-      adminApi.defaults.headers.common["x-csrf-token"] = session.csrf;
+      setCsrf(session.csrf);
       refresh().catch((e) => setError(message(e)));
-    } else delete adminApi.defaults.headers.common["x-csrf-token"];
+    } else setCsrf(undefined);
   }, [session]);
   const perform: Perform = async (method, path, body, versioned = true) => {
     setBusy(true);
@@ -154,22 +167,33 @@ export default function AdminApp() {
       setBusy(false);
     }
   };
-  const upload: Upload = async (file) => {
+  const act: Act = async (method, url, body) => {
     setBusy(true);
+    setError("");
+    setNotice("");
     try {
-      if (file.size > 8 * 1024 * 1024)
-        throw new Error("Choose a file smaller than 8 MB.");
-      const response = await adminApi.post("/media", file, {
-        headers: {
-          "Content-Type": file.type,
-          "x-file-name": encodeURIComponent(file.name),
-        },
-      });
+      await dataApi.request({ method, url, data: body });
       await refresh();
-      return response.data.url;
+      setNotice("Done.");
+      return true;
+    } catch (e) {
+      setError(message(e));
+      return false;
     } finally {
       setBusy(false);
     }
+  };
+  const upload: Upload = async (file) => {
+    if (file.size > 8 * 1024 * 1024)
+      throw new Error("Choose a file smaller than 8 MB.");
+    const response = await adminApi.post("/media", file, {
+      headers: {
+        "Content-Type": file.type,
+        "x-file-name": encodeURIComponent(file.name),
+      },
+    });
+    refresh().catch(() => {});
+    return response.data.url;
   };
   async function logout() {
     setBusy(true);
@@ -202,20 +226,24 @@ export default function AdminApp() {
   }
   if (tab === "login")
     return <Navigate to={info.base + "/dashboard"} replace />;
-  const visibleTabs = tabs.filter(
-    ([id]) =>
-      !(
-        (id === "downloads" && section === "devineers") ||
-        (["team", "portfolio"].includes(id) && section !== "devineers") ||
-        (id === "certificates" && section !== "academy")
-      ),
-  );
+  const kinds = kindsFor(section);
+  const superAdmin = (data?.role || session.role) === "super-admin";
+  const visibleTabs: [string, string, typeof Inbox][] = [
+    ["dashboard", "Overview", LayoutDashboard],
+    ["requests", "Requests", Inbox],
+    ["pages", "Page editor", Files],
+    ...kinds.map((k) => [k.tab, k.label, kindIcons[k.tab]] as [string, string, typeof Inbox]),
+    ["media", "Media library", Image],
+    ["activity", "Activity", History],
+    ...(superAdmin ? [["admins", "Admins", ShieldCheck] as [string, string, typeof Inbox]] : []),
+  ];
+  const kind = kinds.find((k) => k.tab === tab);
   let content: ReactNode = <p>Loading your dashboard…</p>;
   if (data) {
     if (tab === "dashboard")
       content = <Overview data={data} base={info.base} section={section} />;
     else if (tab === "requests")
-      content = <Requests data={data} perform={perform} />;
+      content = <Requests data={data} act={act} />;
     else if (tab === "pages")
       content = (
         <Pages
@@ -226,9 +254,13 @@ export default function AdminApp() {
           upload={upload}
         />
       );
-    else if (tab === "certificates" && section === "academy")
-      content = <Certificates data={data} perform={perform} />;
+    else if (kind)
+      content = (
+        <ResourceEditor key={section + kind.tab} section={section} kind={kind} upload={upload} />
+      );
     else if (tab === "media") content = <Media data={data} upload={upload} />;
+    else if (tab === "admins" && superAdmin)
+      content = <AdminAccounts self={session.email || ""} />;
     else if (tab === "activity")
       content = (
         <div className="pc-card">
@@ -247,22 +279,6 @@ export default function AdminApp() {
             <Empty>No changes recorded yet.</Empty>
           )}
         </div>
-      );
-    else if (
-      ["news", "downloads", "team", "portfolio", "testimonials"].includes(
-        tab,
-      ) &&
-      visibleTabs.some((t) => t[0] === tab)
-    )
-      content = (
-        <Entries
-          key={section + tab}
-          section={section}
-          kind={tab}
-          data={data}
-          perform={perform}
-          upload={upload}
-        />
       );
     else content = <Empty>This page is not available in this section.</Empty>;
   }
@@ -287,7 +303,7 @@ export default function AdminApp() {
               {label}
               {id === "requests" && (
                 <em>
-                  {data?.requests.filter((r) => (r.status || "new") === "new")
+                  {data?.requests.filter((r) => ["new", "pending"].includes(r.status))
                     .length || 0}
                 </em>
               )}
@@ -372,6 +388,7 @@ export default function AdminApp() {
 function Empty({ children }: { children: ReactNode }) {
   return <div className="pc-empty">{children}</div>;
 }
+const who = (r: RequestEntry) => r.payload.fullName || r.payload.name || r.kind;
 function Overview({
   data,
   base,
@@ -397,26 +414,12 @@ function Overview({
         {[
           [
             "New requests",
-            data.requests.filter((r) => (r.status || "new") === "new").length,
+            data.requests.filter((r) => ["new", "pending"].includes(r.status)).length,
             Inbox,
           ],
           ["Website pages", data.pagesCatalogue.length, Files],
-          [
-            "Published entries",
-            Object.values(data.collections).reduce(
-              (n, c) =>
-                n + c.items.filter((i) => i.status === "published").length,
-              0,
-            ),
-            Newspaper,
-          ],
-          [
-            section === "academy" ? "Active certificates" : "Uploaded files",
-            section === "academy"
-              ? data.certificates.filter((c) => c.active).length
-              : data.media.length,
-            section === "academy" ? GraduationCap : Image,
-          ],
+          ["Published entries", data.published, Newspaper],
+          ["Uploaded files", data.media.length, Image],
         ].map(([label, value, Icon]) => {
           const I = Icon as typeof Inbox;
           return (
@@ -437,23 +440,17 @@ function Overview({
             <Link to={base + "/requests"}>View all →</Link>
           </div>
           {data.requests.length ? (
-            data.requests
-              .slice(-5)
-              .reverse()
-              .map((r) => (
-                <div className="pc-audit" key={r.id}>
-                  <div>
-                    <strong>{r.payload.fullName || r.kind}</strong>
-                    <small>
-                      {r.kind.replaceAll("-", " ")} ·{" "}
-                      {r.payload.email || r.payload.phone}
-                    </small>
-                  </div>
-                  <span className={"pc-badge " + r.status}>
-                    {r.status || "new"}
-                  </span>
+            data.requests.slice(0, 5).map((r) => (
+              <div className="pc-audit" key={r.id}>
+                <div>
+                  <strong>{who(r)}</strong>
+                  <small>
+                    {r.kind} · {r.payload.email || r.payload.phone}
+                  </small>
                 </div>
-              ))
+                <span className={"pc-badge " + r.status}>{r.status}</span>
+              </div>
+            ))
           ) : (
             <Empty>New enquiries and enrollments will appear here.</Empty>
           )}
@@ -487,35 +484,26 @@ function Overview({
             Download section backup
           </button>
           <p className="pc-muted">
-            Backups include content and requests. Keep a separate copy of
-            uploaded files.
+            Backups include page edits, lists and requests. Uploaded files stay in Cloudinary.
           </p>
         </div>
       </div>
     </>
   );
 }
-function Requests({ data, perform }: { data: AdminState; perform: Perform }) {
+const STATUSES = ["new", "read", "pending", "accepted", "rejected"];
+function Requests({ data, act }: { data: AdminState; act: Act }) {
   const [query, setQuery] = useState(""),
     [status, setStatus] = useState("all"),
     [kind, setKind] = useState("all"),
-    [selected, setSelected] = useState<RequestEntry | null>(null),
-    [notes, setNotes] = useState(""),
-    [nextStatus, setNextStatus] = useState("new");
-  const rows = data.requests
-    .filter(
-      (r) =>
-        (status === "all" || (r.status || "new") === status) &&
-        (kind === "all" || r.kind === kind) &&
-        JSON.stringify(r).toLowerCase().includes(query.toLowerCase()),
-    )
-    .slice()
-    .reverse();
-  const pick = (r: RequestEntry) => {
-    setSelected(r);
-    setNotes(r.notes || "");
-    setNextStatus(r.status || "new");
-  };
+    [selectedId, setSelectedId] = useState<string | null>(null);
+  const selected = data.requests.find((r) => r.id === selectedId) || null;
+  const rows = data.requests.filter(
+    (r) =>
+      (status === "all" || r.status === status) &&
+      (kind === "all" || r.kind === kind) &&
+      JSON.stringify(r).toLowerCase().includes(query.toLowerCase()),
+  );
   function exportCsv() {
     const columns = [
       "id",
@@ -523,14 +511,13 @@ function Requests({ data, perform }: { data: AdminState; perform: Perform }) {
       "createdAt",
       "status",
       ...new Set(rows.flatMap((r) => Object.keys(r.payload))),
-      "notes",
     ];
     const escape = (value: string) =>
       '"' +
       (/^[=+\-@\t\r]/.test(value) ? "'" + value : value).replaceAll('"', '""') +
       '"';
     downloadFile(
-      "\uFEFF" +
+      "﻿" +
         [
           columns,
           ...rows.map((r) =>
@@ -549,6 +536,8 @@ function Requests({ data, perform }: { data: AdminState; perform: Perform }) {
       "text/csv",
     );
   }
+  const base = selected ? `/${selected.resource}/${selected.id}` : "";
+  const enrollment = selected?.resource.endsWith("-enrollments");
   return (
     <>
       <div className="pc-toolbar">
@@ -567,7 +556,7 @@ function Requests({ data, perform }: { data: AdminState; perform: Perform }) {
           onChange={(e) => setStatus(e.target.value)}
         >
           <option value="all">All statuses</option>
-          {["new", "in-progress", "resolved", "archived"].map((s) => (
+          {STATUSES.map((s) => (
             <option key={s}>{s}</option>
           ))}
         </select>
@@ -600,18 +589,16 @@ function Requests({ data, perform }: { data: AdminState; perform: Perform }) {
             {rows.map((r) => (
               <tr key={r.id}>
                 <td>
-                  <strong>{r.payload.fullName}</strong>
+                  <strong>{who(r)}</strong>
                   <small>{r.payload.email || r.payload.phone}</small>
                 </td>
                 <td>{r.kind}</td>
                 <td>{new Date(r.createdAt).toLocaleDateString()}</td>
                 <td>
-                  <span className={"pc-badge " + r.status}>
-                    {r.status || "new"}
-                  </span>
+                  <span className={"pc-badge " + r.status}>{r.status}</span>
                 </td>
                 <td>
-                  <button onClick={() => pick(r)}>View →</button>
+                  <button onClick={() => setSelectedId(r.id)}>View →</button>
                 </td>
               </tr>
             ))}
@@ -628,15 +615,18 @@ function Requests({ data, perform }: { data: AdminState; perform: Perform }) {
             className="pc-dialog"
           >
             <div className="pc-card-title">
-              <h2>Request details</h2>
+              <h2>{selected.kind}</h2>
               <button
                 aria-label="Close request"
-                onClick={() => setSelected(null)}
+                onClick={() => setSelectedId(null)}
               >
                 <X />
               </button>
             </div>
-            <p className="pc-muted">{selected.id}</p>
+            <p className="pc-muted">
+              Received {new Date(selected.createdAt).toLocaleString()} ·{" "}
+              <span className={"pc-badge " + selected.status}>{selected.status}</span>
+            </p>
             <dl className="pc-details">
               {Object.entries(selected.payload).map(([key, value]) => (
                 <div key={key}>
@@ -645,108 +635,198 @@ function Requests({ data, perform }: { data: AdminState; perform: Perform }) {
                 </div>
               ))}
             </dl>
-            <form
-              onSubmit={async (e) => {
-                e.preventDefault();
-                if (
-                  await perform(
-                    "PATCH",
-                    "/requests/" + selected.id,
-                    { status: nextStatus, notes },
-                    false,
+            <div className="pc-form-actions">
+              {enrollment ? (
+                <>
+                  <button
+                    className="pc-primary"
+                    disabled={selected.status === "accepted"}
+                    onClick={() => act("PUT", base + "/accept")}
+                  >
+                    <Check size={16} />
+                    Accept (adds a student)
+                  </button>
+                  <button
+                    className="pc-secondary"
+                    disabled={selected.status === "rejected"}
+                    onClick={() => act("PUT", base + "/reject")}
+                  >
+                    <Ban size={16} />
+                    Reject
+                  </button>
+                </>
+              ) : selected.status === "read" ? (
+                <button className="pc-secondary" onClick={() => act("PATCH", base + "/read", { read: false })}>
+                  <Mail size={16} />
+                  Mark as new
+                </button>
+              ) : (
+                <button className="pc-primary" onClick={() => act("PATCH", base + "/read", { read: true })}>
+                  <MailOpen size={16} />
+                  Mark as read
+                </button>
+              )}
+              <button
+                className="pc-secondary"
+                onClick={async () => {
+                  if (
+                    window.confirm("Delete this request permanently?") &&
+                    (await act("DELETE", base))
                   )
-                )
-                  setSelected(null);
-              }}
-            >
-              <label>
-                Status
-                <select
-                  value={nextStatus}
-                  onChange={(e) => setNextStatus(e.target.value)}
-                >
-                  {["new", "in-progress", "resolved", "archived"].map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Internal notes
-                <textarea
-                  rows={4}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
-              </label>
-              <button className="pc-primary">Save request</button>
-            </form>
+                    setSelectedId(null);
+                }}
+              >
+                <Trash2 size={16} />
+                Delete
+              </button>
+            </div>
+            {enrollment && (
+              <p className="pc-muted">
+                Rejected enrollments are deleted automatically after 24 hours.
+              </p>
+            )}
           </section>
         </div>
       )}
     </>
   );
 }
-function MediaField({
-  label,
-  value,
-  onChange,
-  upload,
-  files = false,
-}: {
-  label: string;
-  value: string;
-  onChange: (s: string) => void;
-  upload: Upload;
-  files?: boolean;
-}) {
-  const [error, setError] = useState(""),
-    [busy, setBusy] = useState(false);
+const SECTION_LABELS = { ca: "Computer Academy", abroad: "Abroad Study", wd: "Web Devineers" } as const;
+type Code = keyof typeof SECTION_LABELS;
+// Super admin only: add, edit and remove admin accounts.
+function AdminAccounts({ self }: { self: string }) {
+  const blank = { id: "", name: "", email: "", sections: [] as Code[] };
+  const [admins, setAdmins] = useState<AdminAccount[] | null>(null),
+    [form, setForm] = useState(blank),
+    [error, setError] = useState(""),
+    [notice, setNotice] = useState("");
+  const load = () =>
+    adminApi
+      .get("/admins")
+      .then((r) => setAdmins(r.data))
+      .catch((e) => setError(message(e)));
+  useEffect(() => {
+    load();
+  }, []);
+  async function run(task: () => Promise<unknown>, done: string) {
+    setError("");
+    setNotice("");
+    try {
+      await task();
+      await load();
+      setForm(blank);
+      setNotice(done);
+    } catch (e) {
+      setError(message(e));
+    }
+  }
+  const editing = admins?.find((a) => a.id === form.id);
   return (
-    <div className="pc-media-field">
-      <label>
-        {label}
-        <input
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          placeholder={
-            files ? "File URL or upload a file" : "Image URL or upload an image"
-          }
-        />
-      </label>
-      <label className="pc-upload-button">
-        {busy ? "Uploading…" : "Upload " + (files ? "file" : "image")}
-        <input
-          type="file"
-          aria-label={"Upload " + label}
-          disabled={busy}
-          accept={
-            files
-              ? "image/png,image/jpeg,image/webp,application/pdf"
-              : "image/png,image/jpeg,image/webp"
-          }
-          onChange={async (e) => {
-            const file = e.target.files?.[0];
-            if (!file) return;
-            setBusy(true);
-            setError("");
-            try {
-              onChange(await upload(file));
-            } catch (e) {
-              setError(message(e));
-            } finally {
-              setBusy(false);
-              e.target.value = "";
-            }
-          }}
-        />
-      </label>
-      {value && !files && <img src={value} alt="Selected preview" />}
+    <>
       {error && (
-        <p role="alert" className="pc-form-error">
+        <div role="alert" className="pc-notice pc-error">
           {error}
-        </p>
+        </div>
       )}
-    </div>
+      {notice && (
+        <div role="status" className="pc-notice">
+          {notice}
+        </div>
+      )}
+      <div className="pc-columns pc-editor-columns">
+        <div className="pc-card">
+          <div className="pc-card-title">
+            <h2>Admin accounts</h2>
+            <button onClick={() => setForm(blank)}>
+              <UserPlus size={16} /> Add admin
+            </button>
+          </div>
+          {admins?.map((a) => (
+            <button
+              className={"pc-entry-row" + (form.id === a.id ? " selected" : "")}
+              key={a.id}
+              onClick={() => setForm({ id: a.id, name: a.name, email: a.email, sections: a.sections })}
+            >
+              <span>
+                <strong>{a.name}</strong>
+                <small>
+                  {a.email} · {a.sections.map((s) => SECTION_LABELS[s]).join(", ")}
+                </small>
+              </span>
+              <em className={"pc-badge " + (a.role === "super-admin" ? "published" : "draft")}>{a.role}</em>
+            </button>
+          ))}
+        </div>
+        <form
+          className="pc-card"
+          onSubmit={(e) => {
+            e.preventDefault();
+            const body = { name: form.name, sections: form.sections };
+            run(
+              () =>
+                form.id
+                  ? adminApi.put("/admins/" + form.id, body)
+                  : adminApi.post("/admins", { ...body, email: form.email }),
+              form.id ? "Admin updated." : "Admin added. They can now sign in with Send OTP.",
+            );
+          }}
+        >
+          <h2>{form.id ? "Edit admin" : "Add admin"}</h2>
+          <label>
+            Name *
+            <input required value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} />
+          </label>
+          <label>
+            Email *
+            <input
+              required
+              type="email"
+              disabled={!!form.id}
+              value={form.email}
+              onChange={(e) => setForm({ ...form, email: e.target.value })}
+            />
+          </label>
+          <p className="pc-muted">Sections this admin can sign in to:</p>
+          {(Object.keys(SECTION_LABELS) as Code[]).map((code) => (
+            <label className="pc-check" key={code}>
+              <input
+                type="checkbox"
+                disabled={editing?.role === "super-admin"}
+                checked={form.sections.includes(code)}
+                onChange={(e) =>
+                  setForm({
+                    ...form,
+                    sections: e.target.checked
+                      ? [...form.sections, code]
+                      : form.sections.filter((s) => s !== code),
+                  })
+                }
+              />
+              {SECTION_LABELS[code]}
+            </label>
+          ))}
+          <div className="pc-form-actions">
+            <button className="pc-primary" disabled={!form.sections.length}>
+              <Save size={16} />
+              {form.id ? "Save admin" : "Add admin"}
+            </button>
+            {form.id && editing?.role !== "super-admin" && editing?.email !== self && (
+              <button
+                type="button"
+                className="pc-secondary"
+                onClick={() =>
+                  window.confirm(`Remove ${form.email}? They will be signed out.`) &&
+                  run(() => adminApi.delete("/admins/" + form.id), "Admin removed.")
+                }
+              >
+                <Trash2 size={16} />
+                Remove
+              </button>
+            )}
+          </div>
+        </form>
+      </div>
+    </>
   );
 }
 function Pages({
@@ -908,283 +988,6 @@ function Pages({
             Restore original
           </button>
         </div>
-      </form>
-    </div>
-  );
-}
-function Entries({
-  section,
-  kind,
-  data,
-  perform,
-  upload,
-}: {
-  section: string;
-  kind: string;
-  data: AdminState;
-  perform: Perform;
-  upload: Upload;
-}) {
-  const collection = data.collections[section + ":" + kind],
-    blank: Entry = {
-      id: "new",
-      title: "",
-      description: "",
-      image: "",
-      url: "",
-      category: kind === "portfolio" ? "Websites" : "General",
-      date: new Date().toLocaleDateString("en-CA"),
-      status: "draft",
-    };
-  const [entry, setEntry] = useState<Entry>(blank),
-    [archived, setArchived] = useState(false);
-  const set = (key: string, value: string) =>
-    setEntry((old) => ({ ...old, [key]: value }));
-  return (
-    <>
-      <div className="pc-toolbar">
-        <p className="pc-muted">
-          {collection?.managed
-            ? "Published entries are live on your website."
-            : "Original captured content is live until you save your first entry."}
-        </p>
-        <button className="pc-primary" onClick={() => setEntry({ ...blank })}>
-          <Plus size={16} />
-          New entry
-        </button>
-      </div>
-      <div className="pc-columns pc-editor-columns">
-        <div className="pc-card">
-          <div className="pc-card-title">
-            <h2>Entries</h2>
-            <label className="pc-check">
-              <input
-                type="checkbox"
-                checked={archived}
-                onChange={(e) => setArchived(e.target.checked)}
-              />
-              Archived
-            </label>
-          </div>
-          {collection?.items
-            .filter((i) => archived || i.status !== "archived")
-            .map((item) => (
-              <button
-                className={
-                  "pc-entry-row" + (entry.id === item.id ? " selected" : "")
-                }
-                key={item.id}
-                onClick={() => setEntry({ ...blank, ...item })}
-              >
-                {item.image && <img src={item.image} alt="" />}
-                <span>
-                  <strong>{item.title}</strong>
-                  <small>
-                    {item.category} · {item.date}
-                  </small>
-                </span>
-                <em className={"pc-badge " + item.status}>{item.status}</em>
-              </button>
-            ))}
-          {!collection?.items.length && <Empty>No entries yet.</Empty>}
-          <button
-            className="pc-secondary"
-            onClick={() => {
-              if (
-                window.confirm(
-                  "Show the original captured content again? Your entries will remain saved.",
-                )
-              )
-                perform("POST", `/collection/${section}/${kind}/restore`);
-            }}
-          >
-            Show original content
-          </button>
-        </div>
-        <form
-          className="pc-card"
-          onSubmit={async (e) => {
-            e.preventDefault();
-            const { id, ...payload } = entry;
-            if (
-              await perform(
-                "PUT",
-                `/collection/${section}/${kind}/${id}`,
-                payload,
-              )
-            )
-              setEntry({ ...blank });
-          }}
-        >
-          <h2>{entry.id === "new" ? "Create entry" : "Edit entry"}</h2>
-          <label>
-            {kind === "team" || kind === "testimonials" ? "Name" : "Title"}
-            <input
-              required
-              maxLength={500}
-              value={entry.title}
-              onChange={(e) => set("title", e.target.value)}
-            />
-          </label>
-          <label>
-            {kind === "team"
-              ? "Role / description"
-              : kind === "testimonials"
-                ? "Testimonial"
-                : "Description"}
-            <textarea
-              rows={5}
-              value={entry.description}
-              onChange={(e) => set("description", e.target.value)}
-              maxLength={10000}
-            />
-          </label>
-          <MediaField
-            label="Image"
-            value={entry.image || ""}
-            onChange={(v) => set("image", v)}
-            upload={upload}
-          />
-          {["downloads", "portfolio"].includes(kind) && (
-            <MediaField
-              label={kind === "downloads" ? "Download file" : "Project link"}
-              value={entry.url || ""}
-              onChange={(v) => set("url", v)}
-              upload={upload}
-              files
-            />
-          )}
-          <div className="pc-two-fields">
-            <label>
-              Category
-              <input
-                value={entry.category}
-                onChange={(e) => set("category", e.target.value)}
-              />
-            </label>
-            <label>
-              Date
-              <input
-                type="date"
-                value={entry.date}
-                onChange={(e) => set("date", e.target.value)}
-              />
-            </label>
-          </div>
-          <label>
-            Status
-            <select
-              value={entry.status}
-              onChange={(e) => set("status", e.target.value)}
-            >
-              <option value="draft">Draft</option>
-              <option value="published">Published</option>
-              <option value="archived">Archived</option>
-            </select>
-          </label>
-          <button className="pc-primary">
-            <Save size={16} />
-            {entry.status === "published" ? "Save & publish" : "Save entry"}
-          </button>
-        </form>
-      </div>
-    </>
-  );
-}
-function Certificates({
-  data,
-  perform,
-}: {
-  data: AdminState;
-  perform: Perform;
-}) {
-  const blank: Certificate = {
-      id: "new",
-      certificateNumber: "",
-      studentName: "",
-      course: "",
-      issuedAt: new Date().toLocaleDateString("en-CA"),
-      active: true,
-    },
-    [entry, setEntry] = useState(blank),
-    [query, setQuery] = useState("");
-  return (
-    <div className="pc-columns pc-editor-columns">
-      <div className="pc-card">
-        <div className="pc-card-title">
-          <h2>Certificate registry</h2>
-          <button onClick={() => setEntry(blank)}>+ Add certificate</button>
-        </div>
-        <label className="pc-search">
-          <Search size={17} />
-          <input
-            placeholder="Search certificate or student…"
-            aria-label="Search certificates"
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-          />
-        </label>
-        {data.certificates
-          .filter((c) =>
-            JSON.stringify(c).toLowerCase().includes(query.toLowerCase()),
-          )
-          .map((c) => (
-            <button
-              className="pc-entry-row"
-              key={c.id}
-              onClick={() => setEntry(c)}
-            >
-              <span>
-                <strong>{c.studentName}</strong>
-                <small>
-                  {c.certificateNumber} · {c.course}
-                </small>
-              </span>
-              <em
-                className={"pc-badge " + (c.active ? "published" : "archived")}
-              >
-                {c.active ? "Active" : "Revoked"}
-              </em>
-            </button>
-          ))}
-        {!data.certificates.length && (
-          <Empty>
-            Add authoritative certificate records to enable public verification.
-          </Empty>
-        )}
-      </div>
-      <form
-        className="pc-card"
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const { id, ...payload } = entry;
-          if (await perform("PUT", "/certificate/" + id, payload))
-            setEntry(blank);
-        }}
-      >
-        <h2>{entry.id === "new" ? "Add certificate" : "Edit certificate"}</h2>
-        {(
-          ["certificateNumber", "studentName", "course", "issuedAt"] as const
-        ).map((key) => (
-          <label key={key}>
-            {key.replace(/([A-Z])/g, " $1")}
-            <input
-              required
-              type={key === "issuedAt" ? "date" : "text"}
-              value={entry[key]}
-              onChange={(e) => setEntry({ ...entry, [key]: e.target.value })}
-            />
-          </label>
-        ))}
-        <label className="pc-check">
-          <input
-            type="checkbox"
-            checked={entry.active}
-            onChange={(e) => setEntry({ ...entry, active: e.target.checked })}
-          />
-          Active and available for public verification
-        </label>
-        <button className="pc-primary">Save certificate</button>
       </form>
     </div>
   );

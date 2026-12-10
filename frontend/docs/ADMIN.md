@@ -1,16 +1,14 @@
 # Admin dashboards
 
-Admin is a standalone Vite app in the root `admin/` folder, alongside `website/` and `server/`. Its frontend source is in `admin/src`, its build is in `admin/dist`, and it runs on port 5174 during development. The backend and OTP configuration remain in `server/`.
-
-The login follows the supplied Pocomat reference: branded logo, email field, Send OTP, dark/light switch, and matching card styles. The dashboard behind it is a new implementation; original accounts and private database records were not recovered.
+The admin panel is a standalone Vite app in `admin/` (port 5174 in development). It talks to the single backend in `../Pocomat-Backend` (port 5000), which stores everything in MongoDB. See `Pocomat-Backend/README.md` for the full list of endpoints and settings.
 
 ## First use
 
-1. Extract the updated ZIP into a fresh folder.
-2. Run `npm install`.
-3. Run `npm run admin:setup`; enter your email and select `academy`, `study`, `devineers`, or `all`.
-4. Run `npm run dev`.
-5. Open the appropriate login route on `http://127.0.0.1:5174` (also forwarded through port 5173), click Send OTP, and enter the code.
+1. In `Pocomat-Backend`, copy `.env.example` to `.env` and fill in `MONGO_URI`, the SMTP settings and the Cloudinary settings.
+2. In `frontend`, run `npm run install:all` (installs website, admin and backend).
+3. Run `npm run admin:setup` and enter your email, name and section (`academy`, `study`, `devineers` or `all`). The first admin becomes the **super admin**, who can add other admins from the panel.
+4. Run `npm run dev` (starts the backend, the website on 5173 and the admin on 5174).
+5. Open a login page, click Send OTP and enter the 6-digit code from your email.
 
 | Admin | Login | Dashboard |
 | --- | --- | --- |
@@ -18,42 +16,18 @@ The login follows the supplied Pocomat reference: branded logo, email field, Sen
 | Abroad Study | `/admin-as/login` | `/admin-as/dashboard` |
 | Pocomat Devineers | `/admin-pd/login` | `/admin-pd/dashboard` |
 
-In development without SMTP, the code appears in the server terminal, never in the API response. Codes expire after five minutes, work once, and allow five verification attempts. Resending requires 60 seconds. Sessions last eight hours and end on logout or loss of the assigned section permission.
-
-## Email delivery
-
-Copy `server/.env.example` to `server/.env`. Configure your provider's SMTP host, port, username, password and sender address. Port 465 uses implicit TLS; other configured ports require STARTTLS. Restart after changing settings. Production (`NODE_ENV=production`) refuses console delivery and needs a working SMTP configuration. Set `COOKIE_SECURE=true` when serving over HTTPS.
-
-There is no shared default admin account. Repeat `npm run admin:setup` to register another address or change the section assignments for an existing address. Selecting a new assignment replaces that address's previous assignments. Run this command locally on the machine that owns the server data. The project includes no SMTP passwords.
+Without SMTP settings in development, the code is printed in the backend terminal. In production, a missing SMTP setting is an error. Codes expire after five minutes, work once and allow five attempts. Resending needs 60 seconds. Sessions last eight hours.
 
 ## What you can manage
 
-- **Overview:** request counts, page counts, recent enquiries, quick actions and a section backup.
-- **Requests:** search, filter, inspect full form data, record private notes, change status, archive and export CSV.
-- **Page editor:** text, styled heading fragments, images, backgrounds, links and SEO titles across the original public pages and six service views. Editing content preserves the page layout. Save to publish; Restore original removes that page's overrides.
-- **News, downloads, testimonials:** create and edit entries, save drafts, publish, archive and restore the original captured list. Published entries appear on the relevant public pages without a rebuild.
-- **Devineers team and portfolio:** manage members and projects with images, descriptions and project links.
-- **Academy certificates:** add authoritative records and revoke or reactivate them. Changes affect the public certificate verifier. The original student records are not supplied.
-- **Media:** files are public by their URLs, including assets attached to drafts. Upload assets intended for the public website. Upload JPG, PNG, WebP or PDF files up to 8 MB and reuse their URLs. SVG and executable uploads are not accepted.
-- **Activity:** see the latest 200 recorded content changes for your section.
+- **Overview:** new requests, pages, published entries, uploaded files, recent requests and a section backup.
+- **Requests:** every form submission for your section (enrollments, contact messages, quotes, eligibility applications and seat bookings). Enrollments can be **accepted** (this creates a student record) or **rejected** (deleted automatically after 24 hours). Other requests can be marked read or new. Everything can be deleted or exported as CSV. Admins get an email for each new submission.
+- **Page editor:** text, images, links and SEO titles of the designed pages.
+- **Lists:** courses, services, team, portfolio, news, testimonials and downloads. Items can be drafts, published or archived. While a list has no published items, the website shows the original designed section.
+- **Team photos (Devineers):** open **Team**. The first time, click **Copy current website team**. After that, open a member, click **Replace photo**, choose a JPG/PNG/WebP (up to 8 MB) and click **Save**. The website keeps its design; Cloudinary photos are cropped into the circle around the face. The old photo is deleted from Cloudinary unless something else uses it. **Remove photo** shows the member's initials instead.
+- **Students and certificates (Academy):** student records and the certificate registry used by the public verification page. Revoked certificates show as revoked.
+- **Media:** JPG, PNG, WebP or PDF up to 8 MB, uploaded to Cloudinary.
+- **Admins (super admin only):** add admins, choose their sections, remove them (they are signed out straight away).
+- **Activity:** the latest 200 changes for your section.
 
-Changing a list switches that collection to its managed version; the original captured version remains available through Show original content. Page text overrides inside a managed list are ignored; edit those entries in their dedicated editor.
-
-Each login is restricted on the server to its own section. Devineers also owns the shared group landing page. The three dashboards cannot read or edit each other's submissions or certificate registry. Multiple admins can be registered, and conflicting content saves are rejected until you reload the latest state.
-
-## Persistent files
-
-| File / folder | Contents |
-| --- | --- |
-| `server/data/admin.json` | Registered emails and section assignments |
-| `server/data/content.json` | Content overrides, lists, certificates, media metadata and audit entries |
-| `server/data/requests.json` | Form requests, statuses and private notes |
-| `server/data/uploads` | Uploaded images and PDFs |
-| `server/content/catalogue.json` | Editable field catalogue generated from the original captures |
-| `server/content/seed.json` | Original published-list starting content |
-
-Back up all of `server/data` in a private location. The dashboard JSON backup omits accounts and file bytes, so keep uploaded files separately. Deploy one Node server process with persistent storage; the included JSON stores and in-memory sessions are designed for that setup.
-
-Optional environment variables `AUTH_FILE`, `CMS_FILE`, `DATA_FILE` and `MEDIA_DIR` change data locations. Never expose those files as website assets. API sessions use HttpOnly SameSite cookies and CSRF tokens. Rate limits apply to sign-in and public submissions.
-
-If you change the JSX layout, run `npm run admin:catalogue` and review existing content overrides. Regenerating the reference components also regenerates the catalogue. Existing saved admin data is separate from generated source files.
+Each login only works for its own section, and the server checks this on every request.

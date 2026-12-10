@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { renderPageHead } from "../server/dist/seo.js";
+import { renderPageHead } from "../../Pocomat-Backend/dist/lib/seo.js";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const dist = path.join(root, "website/dist");
 const pages = JSON.parse(

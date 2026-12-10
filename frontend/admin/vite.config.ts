@@ -24,8 +24,8 @@ export default defineConfig({
     port: Number(process.env.ADMIN_PORT || 5174),
     strictPort: true,
     proxy: {
-      "/api": process.env.API_DEV_URL || "http://127.0.0.1:4000",
-      "/uploads": process.env.API_DEV_URL || "http://127.0.0.1:4000",
+      "/api": process.env.API_DEV_URL || "http://127.0.0.1:5000",
+      "/uploads": process.env.API_DEV_URL || "http://127.0.0.1:5000",
     },
   },
   build: { outDir: "dist", sourcemap: false },

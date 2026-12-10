@@ -6,8 +6,8 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: {
     proxy: {
-      "/api": process.env.API_DEV_URL || "http://127.0.0.1:4000",
-      "/uploads": process.env.API_DEV_URL || "http://127.0.0.1:4000",
+      "/api": process.env.API_DEV_URL || "http://127.0.0.1:5000",
+      "/uploads": process.env.API_DEV_URL || "http://127.0.0.1:5000",
       "/admin": {
         target:
           process.env.ADMIN_DEV_URL ||

@@ -242,25 +242,10 @@ for (const kind of ["news", "downloads", "team", "portfolio", "testimonials"])
       managed: false,
       items: seeds[kind]?.[section] || [],
     };
+// The backend reads this file to know which page texts admins may edit.
 fs.writeFileSync(
-  path.join(root, "server/content/catalogue.json"),
+  path.join(root, "../Pocomat-Backend/content/catalogue.json"),
   JSON.stringify(catalogue, null, 2),
-);
-fs.writeFileSync(
-  path.join(root, "server/content/seed.json"),
-  JSON.stringify(
-    {
-      revision: 0,
-      pages: {},
-      collections,
-      certificates: [],
-      certificatesInitialized: false,
-      media: [],
-      audit: [],
-    },
-    null,
-    2,
-  ),
 );
 console.log(
   `Admin catalogue: ${catalogue.length} pages, ${catalogue.reduce((n, p) => n + p.fields.length, 0)} editable fields.`,

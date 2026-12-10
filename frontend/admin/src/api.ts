@@ -1,33 +1,37 @@
 import axios from "axios";
+
+// In development Vite forwards /api to the backend. For an API on another
+// domain set VITE_API_BASE, for example https://api.pocomat.com/api
+const API_BASE: string = import.meta.env.VITE_API_BASE || "/api";
+
+// /api/admin/... : sign-in, page editor, media, inbox, admin accounts
 export const adminApi = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || "/api/admin",
+  baseURL: API_BASE + "/admin",
   withCredentials: true,
   timeout: 20000,
 });
+// /api/<resource> : courses, news, enrollments, certificates, ...
+export const dataApi = axios.create({
+  baseURL: API_BASE,
+  withCredentials: true,
+  timeout: 20000,
+});
+// Every change must carry the CSRF token from sign-in.
+export function setCsrf(token?: string) {
+  for (const client of [adminApi, dataApi]) {
+    if (token) client.defaults.headers.common["x-csrf-token"] = token;
+    else delete client.defaults.headers.common["x-csrf-token"];
+  }
+}
+
 export interface Session {
   authenticated: boolean;
   configured?: boolean;
   email?: string;
+  name?: string;
+  role?: "super-admin" | "admin";
   section?: string;
   csrf?: string;
-}
-export interface Entry {
-  id: string;
-  title: string;
-  description?: string;
-  image?: string;
-  url?: string;
-  category?: string;
-  date?: string;
-  status: "draft" | "published" | "archived";
-}
-export interface Certificate {
-  id: string;
-  certificateNumber: string;
-  studentName: string;
-  course: string;
-  issuedAt: string;
-  active: boolean;
 }
 export interface Field {
   id: string;
@@ -47,17 +51,16 @@ export interface Page {
 }
 export interface RequestEntry {
   id: string;
+  resource: string;
   kind: string;
   createdAt: string;
-  status?: string;
-  notes?: string;
+  status: "new" | "read" | "pending" | "accepted" | "rejected";
   payload: Record<string, string>;
 }
 export interface AdminState {
   revision: number;
+  role?: "super-admin" | "admin";
   pages: Record<string, { title?: string; fields: Record<string, string> }>;
-  collections: Record<string, { managed: boolean; items: Entry[] }>;
-  certificates: Certificate[];
   media: {
     id: string;
     name: string;
@@ -68,14 +71,21 @@ export interface AdminState {
   audit: { at: string; action: string; email: string }[];
   requests: RequestEntry[];
   pagesCatalogue: Page[];
+  published: number;
+}
+export interface AdminAccount {
+  id: string;
+  name: string;
+  email: string;
+  role: "super-admin" | "admin";
+  sections: ("ca" | "abroad" | "wd")[];
 }
 export function message(error: unknown) {
-  return axios.isAxiosError(error)
-    ? error.response?.data?.message ||
-        "The server could not complete this request."
-    : error instanceof Error
-      ? error.message
-      : "Something went wrong.";
+  if (axios.isAxiosError(error)) {
+    const data = error.response?.data;
+    return data?.message || "The server could not complete this request.";
+  }
+  return error instanceof Error ? error.message : "Something went wrong.";
 }
 export function downloadFile(
   data: BlobPart,
@@ -88,6 +98,11 @@ export function downloadFile(
   link.download = name;
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+// Preview address for an image: website files (/assets/...) come from the website.
+export function previewSrc(url: string) {
+  return url.startsWith("/assets/") ? publicPath(url) : url;
 }
 
 export function publicPath(path: string) {

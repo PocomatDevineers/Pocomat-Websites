@@ -3,6 +3,8 @@ import { createRequire } from "node:module";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
+// The API lives next to this folder: ../Pocomat-Backend
+const backend = path.join(root, "../Pocomat-Backend");
 function vite(folder) {
   const require = createRequire(path.join(root, folder, "package.json"));
   return path.join(
@@ -14,10 +16,10 @@ let websiteCli, adminCli;
 try {
   websiteCli = vite("website");
   adminCli = vite("admin");
-  createRequire(path.join(root, "server/package.json")).resolve("tsx");
+  createRequire(path.join(backend, "package.json")).resolve("tsx");
 } catch {
   console.error(
-    "Project dependencies are missing. Run npm run install:all, then npm run dev.",
+    "Project dependencies are missing. Run npm run install:all (in frontend), then npm run dev.",
   );
   process.exit(1);
 }
@@ -30,7 +32,7 @@ const extra = process.argv.slice(2),
   ];
 const children = [
   spawn(process.execPath, ["--watch", "--import", "tsx", "src/index.ts"], {
-    cwd: path.join(root, "server"),
+    cwd: backend,
     stdio: "inherit",
   }),
   spawn(process.execPath, websiteArgs, {

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-for (const folder of ["website", "admin", "server"]) {
+for (const folder of ["website", "admin", "../Pocomat-Backend"]) {
   test(`${folder} lockfile contains registry packages without local links`, async () => {
     const root = new URL(`../${folder}/`, import.meta.url);
     const manifest = JSON.parse(

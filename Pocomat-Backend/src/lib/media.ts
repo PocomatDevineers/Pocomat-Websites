@@ -4,7 +4,7 @@
 //  - Without them, in production: refuses with a clear 503 error.
 import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
 import { randomUUID } from "node:crypto";
-import { mkdir, writeFile } from "node:fs/promises";
+import { mkdir, unlink, writeFile } from "node:fs/promises";
 import path from "node:path";
 import type { Config } from "../config.js";
 import type { Section } from "../sections.js";
@@ -117,6 +117,24 @@ export function createMediaStore(config: Config) {
       await mkdir(config.mediaDir, { recursive: true });
       await writeFile(path.join(config.mediaDir, file), bytes, { mode: 0o600 });
       return { url: "/uploads/" + file, publicId: "", storage: "local" };
+    },
+    // Deletes a stored file (used when a photo is replaced or its item deleted).
+    async remove(file: { url: string; publicId: string; storage: string; type: string }) {
+      if (file.storage === "cloudinary") {
+        if (!useCloudinary || !file.publicId) return;
+        const result = await cloudinary.uploader.destroy(file.publicId, {
+          resource_type: file.type === "application/pdf" ? "raw" : "image",
+          invalidate: true,
+        });
+        // "not found" means it is already gone, which is fine.
+        if (result?.result !== "ok" && result?.result !== "not found")
+          throw new Error("Cloudinary delete failed: " + (result?.result || "no response"));
+        return;
+      }
+      // Local files: only names inside the uploads folder, never a path from outside it.
+      await unlink(path.join(config.mediaDir, path.basename(file.url))).catch((e) => {
+        if (e.code !== "ENOENT") throw e;
+      });
     },
   };
 }

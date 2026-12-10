@@ -1,3 +1,4 @@
+import { TeamGrid } from "../../content/team";
 import {
   Link,
   useLocation,
@@ -1557,94 +1558,7 @@ export default function HomePage() {
                 }
               </p>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-              <div className="group">
-                <div className="relative bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-500 overflow-hidden text-center pt-10 pb-6 px-6 flex flex-col h-full">
-                  <div className="absolute top-0 left-0 w-full h-28 bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 group-hover:from-green-600 group-hover:via-emerald-600 group-hover:to-teal-600 transition-all duration-500"></div>
-                  <div className="relative z-10 mx-auto">
-                    <div className="w-40 h-40 rounded-full overflow-hidden shadow-lg border-4 border-white mx-auto group-hover:scale-105 transition-all duration-500">
-                      <img
-                        alt="Ashim Shrestha portrait"
-                        className="w-full h-full object-cover"
-                        src="/assets/reference/7e491f3f3c085a.jpg"
-                      />
-                    </div>
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 mt-4">
-                    {"Ashim Shrestha"}
-                  </h3>
-                  <div className="flex items-center justify-center gap-1.5 mt-1.5">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">
-                      {"Branch Chief"}
-                    </p>
-                  </div>
-                  <div className="mt-3 px-3 py-1.5 bg-green-50 rounded-full border border-green-100 inline-block">
-                    <p className="text-[11px] font-medium text-green-700">
-                      {"Leadership"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="group">
-                <div className="relative bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-500 overflow-hidden text-center pt-10 pb-6 px-6 flex flex-col h-full">
-                  <div className="absolute top-0 left-0 w-full h-28 bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 group-hover:from-green-600 group-hover:via-emerald-600 group-hover:to-teal-600 transition-all duration-500"></div>
-                  <div className="relative z-10 mx-auto">
-                    <div className="w-40 h-40 rounded-full overflow-hidden shadow-lg border-4 border-white mx-auto group-hover:scale-105 transition-all duration-500">
-                      <img
-                        alt="Manu portrait"
-                        className="w-full h-full object-cover"
-                        src="/assets/reference/5987904a8001e7.jpg"
-                      />
-                    </div>
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 mt-4">
-                    {"Manu"}
-                  </h3>
-                  <div className="flex items-center justify-center gap-1.5 mt-1.5">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">
-                      {
-                        "Designer | Office Work Manager | Content Creator | Marketing Operator"
-                      }
-                    </p>
-                  </div>
-                  <div className="mt-3 px-3 py-1.5 bg-green-50 rounded-full border border-green-100 inline-block">
-                    <p className="text-[11px] font-medium text-green-700">
-                      {"UI/UX"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-              <div className="group">
-                <div className="relative bg-white rounded-3xl border border-slate-100 shadow-sm hover:shadow-2xl transition-all duration-500 overflow-hidden text-center pt-10 pb-6 px-6 flex flex-col h-full">
-                  <div className="absolute top-0 left-0 w-full h-28 bg-gradient-to-br from-green-500 via-emerald-500 to-teal-500 group-hover:from-green-600 group-hover:via-emerald-600 group-hover:to-teal-600 transition-all duration-500"></div>
-                  <div className="relative z-10 mx-auto">
-                    <div className="w-40 h-40 rounded-full overflow-hidden shadow-lg border-4 border-white mx-auto group-hover:scale-105 transition-all duration-500">
-                      <img
-                        alt="Manju Chhetri portrait"
-                        className="w-full h-full object-cover"
-                        src="/assets/reference/6bd4bbc77d54f8.jpg"
-                      />
-                    </div>
-                  </div>
-                  <h3 className="text-base font-bold text-slate-900 mt-4">
-                    {"Manju Chhetri"}
-                  </h3>
-                  <div className="flex items-center justify-center gap-1.5 mt-1.5">
-                    <span className="inline-block w-1.5 h-1.5 rounded-full bg-green-500"></span>
-                    <p className="text-xs font-semibold text-green-600 uppercase tracking-wide">
-                      {"Designer | Office Work Manager  "}
-                    </p>
-                  </div>
-                  <div className="mt-3 px-3 py-1.5 bg-green-50 rounded-full border border-green-100 inline-block">
-                    <p className="text-[11px] font-medium text-green-700">
-                      {"UI/UX"}
-                    </p>
-                  </div>
-                </div>
-              </div>
-            </div>
+            <TeamGrid limit={3} />
             <div className="text-center mt-10">
               <Link
                 className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-all shadow-md hover:shadow-lg"

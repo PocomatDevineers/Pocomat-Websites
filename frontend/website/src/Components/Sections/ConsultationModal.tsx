@@ -17,6 +17,13 @@ export function ConsultationModal({
   modalTitle: string;
   closeModal: () => void;
 }) {
+  const { pathname } = useLocation();
+  // Saved as a seat booking: which button was clicked, and what kind of booking it is.
+  const bookingType = pathname.includes("-language")
+    ? "language"
+    : pathname.includes("-preparation")
+      ? "test-prep"
+      : "consultation";
   useEffect(() => {
     const listener = (e: KeyboardEvent) => {
       if (e.key === "Escape") closeModal();
@@ -52,6 +59,8 @@ export function ConsultationModal({
         </div>
         <ReferenceForm kind="consultation" className="p-6 space-y-4">
           <>
+            <input type="hidden" name="course" value={modalTitle} />
+            <input type="hidden" name="bookingType" value={bookingType} />
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">
                 {"Full Name*"}

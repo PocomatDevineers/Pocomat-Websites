@@ -8,16 +8,21 @@ import {
 } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import routes from "../seo/routes.json";
+import { API_BASE } from "../lib/apiClient/base";
 import "./content.css";
+// One card in a managed list (news, team, courses...), whatever the source model.
 export interface ContentItem {
   id: string;
   title: string;
+  subtitle?: string;
   description?: string;
   image?: string;
   url?: string;
+  urlLabel?: string;
   category?: string;
   date?: string;
-  status: string;
+  facts?: string[];
+  list?: string[];
 }
 export interface PublicContent {
   revision: number;
@@ -29,9 +34,8 @@ export interface PublicContent {
       targets: Record<string, { selector: string; attribute: string }>;
     }
   >;
-  collections: Record<string, { managed: boolean; items: ContentItem[] }>;
 }
-const empty: PublicContent = { revision: 0, pages: {}, collections: {} };
+const empty: PublicContent = { revision: 0, pages: {} };
 const ContentContext = createContext(empty);
 export const usePublicContent = () => useContext(ContentContext);
 export function ContentProvider({ children }: { children: ReactNode }) {
@@ -43,10 +47,10 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     let cancelled = false;
     const load = () => {
       if (pathname.startsWith("/admin")) return;
-      fetch("/api/content", { credentials: "same-origin" })
+      fetch(API_BASE + "/content", { credentials: "omit" })
         .then((r) => (r.ok ? r.json() : null))
         .then((value) => {
-          if (!cancelled && value?.pages && value?.collections) setData(value);
+          if (!cancelled && value?.pages) setData(value);
         })
         .catch(() => {});
     };
@@ -95,7 +99,7 @@ export function ContentProvider({ children }: { children: ReactNode }) {
         const target = page.targets?.[id];
         if (!target) continue;
         const el = main.querySelector(target.selector);
-        if (!el || el.closest(".pc-managed")) continue;
+        if (!el || el.closest(".pc-managed, [data-managed]")) continue;
         const attr = target.attribute;
         let memory = originals.current.get(el);
         if (!memory) {
@@ -200,6 +204,109 @@ export function ContentProvider({ children }: { children: ReactNode }) {
     <ContentContext.Provider value={data}>{children}</ContentContext.Provider>
   );
 }
+// Which API endpoint holds each managed list (the old API's endpoints).
+export const COLLECTION_ENDPOINTS: Record<string, string> = {
+  "academy:news": "/ca-news",
+  "academy:downloads": "/ca-downloads",
+  "academy:testimonials": "/ca-testimonials",
+  "academy:courses": "/ca-courses",
+  "study:news": "/abroad-news",
+  "study:downloads": "/abroad-downloads",
+  "study:testimonials": "/abroad-testimonials",
+  "devineers:news": "/wd-news",
+  "devineers:downloads": "/wd-downloads",
+  "devineers:testimonials": "/wd-testimonials",
+  "devineers:team": "/wd-team",
+  "devineers:portfolio": "/wd-portfolio",
+  "devineers:services": "/wd-services",
+  "devineers:courses": "/wd-courses",
+};
+
+type Doc = Record<string, any>;
+const day = (value?: string) => (value ? String(value).slice(0, 10) : undefined);
+// Turns each model's fields into one card shape.
+export function toItem(kind: string, d: Doc): ContentItem {
+  const id = String(d._id);
+  switch (kind) {
+    case "news":
+      return { id, title: d.title, description: [d.description, d.content].filter(Boolean).join("\n\n"), image: d.image, category: d.tag, date: day(d.date) };
+    case "downloads":
+      return { id, title: d.name, description: d.description, image: d.image, url: d.link, urlLabel: "Download file" };
+    case "team":
+      return {
+        id,
+        title: d.name,
+        subtitle: d.role,
+        description: d.specialization,
+        image: d.image,
+        url: d.linkedin || d.instagram || undefined,
+        urlLabel: d.linkedin ? "LinkedIn" : "Instagram",
+      };
+    case "portfolio":
+      return {
+        id,
+        title: d.title,
+        subtitle: d.client,
+        description: d.description,
+        image: d.image,
+        category: d.category,
+        url: d.liveUrl || undefined,
+        urlLabel: "View project",
+        facts: d.tech?.length ? [d.tech.join(" · ")] : undefined,
+      };
+    case "testimonials":
+      return {
+        id,
+        title: d.name,
+        subtitle: d.title,
+        description: d.text,
+        image: d.image,
+        facts: d.rating ? ["★".repeat(Math.min(5, Math.max(1, Math.round(d.rating))))] : undefined,
+      };
+    case "courses":
+      return {
+        id,
+        title: d.title,
+        description: d.overview,
+        image: d.image,
+        category: d.category,
+        facts: [d.duration && "Duration: " + d.duration, d.price && "Fee: " + d.price, d.certification && "Certificate: " + d.certification].filter(Boolean),
+        list: [...(d.highlights || []), ...(d.curriculum || []).map((c: Doc) => [c.step, c.title].filter(Boolean).join(". "))],
+      };
+    default:
+      return { id, title: d.title || d.name, description: d.description };
+  }
+}
+
+// Remembers each list for the page visit, so moving between pages does not reload it.
+const cache = new Map<string, Doc[]>();
+
+// Loads a managed list (published items) from the API. null = not loaded (yet).
+export function useCollection(section: string, kind: string) {
+  const endpoint = COLLECTION_ENDPOINTS[section + ":" + kind];
+  const [docs, setDocs] = useState<Doc[] | null>(() => cache.get(endpoint) ?? null);
+  useEffect(() => {
+    if (!endpoint) return;
+    let cancelled = false;
+    const load = () =>
+      fetch(API_BASE + endpoint, { credentials: "omit" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((list) => {
+          if (cancelled || !Array.isArray(list)) return;
+          cache.set(endpoint, list);
+          setDocs(list);
+        })
+        .catch(() => {});
+    load();
+    window.addEventListener("pocomat-content-updated", load);
+    return () => {
+      cancelled = true;
+      window.removeEventListener("pocomat-content-updated", load);
+    };
+  }, [endpoint]);
+  return docs;
+}
+
 export function ManagedCollection({
   section,
   kind,
@@ -211,26 +318,26 @@ export function ManagedCollection({
   fallback: ReactNode;
   inline?: boolean;
 }) {
-  const collection = usePublicContent().collections[section + ":" + kind],
-    [category, setCategory] = useState("All"),
+  const docs = useCollection(section, kind);
+  const items = docs?.map((d) => toItem(kind, d)) ?? null;
+  const [category, setCategory] = useState("All"),
     [expanded, setExpanded] = useState<string | null>(null);
-  if (!collection?.managed) return <>{fallback}</>;
+  // Until something is published, the original designed section stays on the page.
+  if (!items?.length) return <>{fallback}</>;
   const headings: Record<string, string> = {
     news: "News & Notices",
     downloads: "Software Downloads",
     team: "Meet Our Team",
     portfolio: "Our Portfolio",
     testimonials: "Success Stories",
+    courses: "Our Courses",
+    services: "Our Services",
   };
   const categories = [
     "All",
-    ...new Set(
-      collection.items.map((i) => i.category).filter((v): v is string => !!v),
-    ),
+    ...new Set(items.map((i) => i.category).filter((v): v is string => !!v)),
   ];
-  const items = collection.items.filter(
-    (i) => category === "All" || i.category === category,
-  );
+  const shown = items.filter((i) => category === "All" || i.category === category);
   return (
     <section className={"pc-managed" + (inline ? " pc-inline" : "")}>
       <div className="pc-content-container">
@@ -243,7 +350,7 @@ export function ManagedCollection({
               : "Devineers"}
         </div>
         <h1>{headings[kind]}</h1>
-        {categories.length > 1 && (
+        {categories.length > 2 && (
           <div className="pc-content-filters">
             {categories.map((c) => (
               <button
@@ -257,57 +364,71 @@ export function ManagedCollection({
           </div>
         )}
         <div className="pc-content-grid">
-          {items.map((item) => (
-            <article key={item.id}>
-              {item.image && <img src={item.image} alt={item.title} />}
-              <div className="pc-content-body">
-                {item.category && (
-                  <span className="pc-content-category">{item.category}</span>
-                )}
-                {item.date && (
-                  <time dateTime={item.date}>
-                    {new Date(item.date + "T12:00:00").toLocaleDateString(
-                      "en-US",
-                      { month: "long", day: "numeric", year: "numeric" },
-                    )}
-                  </time>
-                )}
-                <h2>{item.title}</h2>
-                {item.description && (
-                  <p className={expanded === item.id ? "" : "pc-content-clamp"}>
-                    {item.description}
-                  </p>
-                )}
-                {kind === "news" && item.description && (
-                  <button
-                    onClick={() =>
-                      setExpanded(expanded === item.id ? null : item.id)
-                    }
-                  >
-                    {expanded === item.id ? "Show less" : "Read notice"} →
-                  </button>
-                )}
-                {item.url && (
-                  <a
-                    href={item.url}
-                    {...(kind === "downloads"
-                      ? { download: true }
-                      : { target: "_blank", rel: "noopener noreferrer" })}
-                  >
-                    {kind === "downloads" ? "Download file" : "View project"} ↗
-                  </a>
-                )}
-              </div>
-            </article>
-          ))}
+          {shown.map((item) => {
+            const long = (item.description?.length || 0) > 220 || !!item.list?.length;
+            return (
+              <article key={item.id}>
+                {item.image && <img src={item.image} alt={item.title} />}
+                <div className="pc-content-body">
+                  {item.category && (
+                    <span className="pc-content-category">{item.category}</span>
+                  )}
+                  {item.date && (
+                    <time dateTime={item.date}>
+                      {new Date(item.date + "T12:00:00").toLocaleDateString(
+                        "en-US",
+                        { month: "long", day: "numeric", year: "numeric" },
+                      )}
+                    </time>
+                  )}
+                  <h2>{item.title}</h2>
+                  {item.subtitle && <strong className="pc-content-subtitle">{item.subtitle}</strong>}
+                  {item.facts?.map((f) => (
+                    <small className="pc-content-fact" key={f}>
+                      {f}
+                    </small>
+                  ))}
+                  {item.description && (
+                    <p className={expanded === item.id ? "" : "pc-content-clamp"}>
+                      {item.description}
+                    </p>
+                  )}
+                  {expanded === item.id && !!item.list?.length && (
+                    <ul className="pc-content-list">
+                      {item.list.map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ul>
+                  )}
+                  {long && (
+                    <button
+                      onClick={() =>
+                        setExpanded(expanded === item.id ? null : item.id)
+                      }
+                    >
+                      {expanded === item.id
+                        ? "Show less"
+                        : kind === "news"
+                          ? "Read notice"
+                          : "Read more"}{" "}
+                      →
+                    </button>
+                  )}
+                  {item.url && (
+                    <a
+                      href={item.url}
+                      {...(kind === "downloads"
+                        ? { download: true }
+                        : { target: "_blank", rel: "noopener noreferrer" })}
+                    >
+                      {item.urlLabel || "Open"} ↗
+                    </a>
+                  )}
+                </div>
+              </article>
+            );
+          })}
         </div>
-        {!items.length && (
-          <p className="pc-content-empty">
-            {kind === "downloads"
-              ? "No downloads available yet."
-              : "No published entries yet. Check back soon."}
-          </p>
-        )}
       </div>
     </section>
   );

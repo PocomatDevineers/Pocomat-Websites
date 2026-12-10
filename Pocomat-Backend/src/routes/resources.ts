@@ -8,6 +8,8 @@
 //  private - admins only (students, certificates). Exception: public
 //            certificate verification by code.
 import { Router, json, type Request, type Response, type NextFunction } from "express";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import mongoose, { type Model } from "mongoose";
 import type { RequestHandler } from "express";
 import { z } from "zod";
@@ -18,6 +20,11 @@ import type { Section } from "../sections.js";
 import { certificateCode, content, fieldErrors, forms } from "../lib/validation.js";
 import type { Gate } from "../lib/gate.js";
 import { logAction, type Notify } from "../lib/notify.js";
+import { releaseFiles, textValues } from "../lib/cleanup.js";
+import type { MediaStore } from "../lib/media.js";
+import { root } from "../config.js";
+import { CmsPage } from "../models/cms.js";
+import { catalogue } from "../lib/catalogue.js";
 
 export interface ResourceDef {
   key: string;
@@ -66,6 +73,36 @@ export const resources: ResourceDef[] = [
   { key: "ca-certificates", label: "Certificate", section: "academy", model: P.CACertificate, type: "private", schema: content.certificate, sort: newest, titleField: "certificateCode" },
 ];
 
+// The team members built into the website design (same list as the website's fallback).
+const ORIGINAL_TEAM = JSON.parse(
+  readFileSync(path.join(root, "content/team.json"), "utf8"),
+) as unknown[];
+
+// Team cards on the designed page, as the page editor addresses them:
+// card number, then which part (photo, name, role or specialization).
+const TEAM_CARD =
+  /^section:nth-child\(1\)>div:nth-child\(3\)>div:nth-child\(2\)>div:nth-child\((\d+)\)>div:nth-child\(1\)>(.+)$/;
+const TEAM_PART: Record<string, string> = {
+  "div:nth-child(2)>div:nth-child(1)>img:nth-child(1)|src": "image",
+  "h3:nth-child(3)|text": "name",
+  "div:nth-child(4)>p:nth-child(2)|text": "role",
+  "div:nth-child(5)>p:nth-child(1)|text": "specialization",
+};
+// The original members, with any change already made to them in the page editor.
+async function originalTeamWithEdits() {
+  const members = (ORIGINAL_TEAM as Record<string, unknown>[]).map((m) => ({ ...m }));
+  const page = catalogue.find((p) => p.path === "/pocomatdevineers-team");
+  const saved = await CmsPage.findOne({ path: "/pocomatdevineers-team" }).lean<{ fields: { id: string; value: string }[] }>();
+  for (const { id, value } of saved?.fields || []) {
+    const field = page?.fields.find((f) => f.id === id);
+    const match = field && TEAM_CARD.exec(field.selector);
+    const key = match && TEAM_PART[match[2] + "|" + field.attribute];
+    const member = match && members[Number(match[1]) - 1];
+    if (key && member && value.trim()) member[key] = value.trim();
+  }
+  return members;
+}
+
 // Old documents have no status field, so "not draft and not archived" counts as published.
 export const PUBLISHED = { status: { $nin: ["draft", "archived"] } };
 
@@ -77,7 +114,7 @@ const badRequest = (res: Response, error: z.ZodError) => {
 
 export function resourceRouter(
   def: ResourceDef,
-  deps: { gate: Gate; notify: Notify; formLimiter: RequestHandler },
+  deps: { gate: Gate; notify: Notify; formLimiter: RequestHandler; media: MediaStore },
 ) {
   const router = Router();
   const { gate } = deps;
@@ -200,6 +237,21 @@ export function resourceRouter(
       });
     }
   } else {
+    // Team only: copies the members that are built into the website design
+    // (content/team.json) into the list, so admins can edit them.
+    if (def.key === "wd-team")
+      router.post("/import-original", admin, async (_req, res) => {
+        if (await def.model.exists({})) {
+          res.status(409).json({ message: "The team list already has members." });
+          return;
+        }
+        const members = content.team.array().parse(await originalTeamWithEdits());
+        const docs = await def.model.insertMany(
+          members.map((m) => ({ ...m, status: "published" })),
+        );
+        await logAction(res.locals.admin, `Copied ${docs.length} original team members`);
+        res.status(201).json(docs);
+      });
     router.post("/", admin, async (req, res) => {
       const parsed = def.schema!.safeParse(req.body);
       if (!parsed.success) return void badRequest(res, parsed.error);
@@ -211,11 +263,21 @@ export function resourceRouter(
       const parsed = def.schema!.partial().safeParse(req.body);
       if (!parsed.success) return void badRequest(res, parsed.error);
       if (!mongoose.isValidObjectId(req.params.id)) return void notFound(res);
+      const before = await def.model.findById(req.params.id).lean<Record<string, unknown>>();
+      if (!before) return void notFound(res);
       const doc = await def.model.findByIdAndUpdate(req.params.id, parsed.data, {
         returnDocument: "after",
         runValidators: true,
       });
       if (!doc) return void notFound(res);
+      // A replaced or removed photo/file is deleted if nothing else uses it.
+      const after = doc.toObject();
+      await releaseFiles(
+        Object.entries(before)
+          .filter(([key, value]) => typeof value === "string" && after[key] !== value)
+          .map(([, value]) => value as string),
+        deps.media,
+      );
       await logAction(res.locals.admin, `Updated ${def.label.toLowerCase()}: ${doc[def.titleField]}`);
       res.json(doc);
     });
@@ -225,6 +287,7 @@ export function resourceRouter(
     if (!mongoose.isValidObjectId(req.params.id)) return void notFound(res);
     const doc = await def.model.findByIdAndDelete(req.params.id);
     if (!doc) return void notFound(res);
+    await releaseFiles(textValues(doc.toObject()), deps.media);
     await logAction(res.locals.admin, `Deleted ${def.label.toLowerCase()}: ${doc[def.titleField]}`);
     res.json({ message: `${def.label} deleted.` });
   });

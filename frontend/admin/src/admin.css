@@ -356,14 +356,23 @@
   color: var(--muted);
 }
 .pc-badge.published,
-.pc-badge.resolved {
+.pc-badge.resolved,
+.pc-badge.accepted,
+.pc-badge.Verified {
   color: #318253;
   background: #e4f4e8;
 }
 .pc-badge.new,
+.pc-badge.pending,
 .pc-badge.draft {
   color: #a17523;
   background: #faf0d5;
+}
+.pc-badge.rejected,
+.pc-badge.Revoked,
+.pc-badge.unverified {
+  color: #b42318;
+  background: #fde8e7;
 }
 .pc-badge.in-progress {
   color: #4569a2;
@@ -606,12 +615,50 @@
 .pc-media-field {
   margin: 16px 0;
 }
-.pc-media-field > img {
+.pc-media-preview img,
+.pc-media-missing {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 120px;
   height: 85px;
   object-fit: contain;
   border-radius: 8px;
   border: 1px solid var(--line);
+  margin: 4px 0 12px;
+  font-size: 10px;
+  color: var(--muted);
+  text-align: center;
+}
+/* Team photos: same round frame and crop as the website card. */
+.pc-media-round .pc-media-preview img,
+.pc-media-round .pc-media-missing {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid #fff;
+  box-shadow: 0 0 0 1px var(--line), 0 6px 16px rgb(0 0 0 / 0.12);
+}
+.pc-media-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.pc-link-button {
+  background: none;
+  border: 0;
+  padding: 0;
+  font-size: 11px;
+  color: #ef4444;
+  cursor: pointer;
+  text-decoration: underline;
+}
+.pc-entry-row img.round {
+  border-radius: 50%;
+  object-fit: cover;
+}
+.pc-empty .pc-primary {
   margin-top: 12px;
 }
 .pc-upload-button {
@@ -844,4 +891,8 @@
   .pc-breadcrumb {
     font-size: 8px;
   }
+}
+.pc-form-actions button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

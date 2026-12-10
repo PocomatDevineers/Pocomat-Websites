@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 const root = fileURLToPath(new URL("..", import.meta.url));
 const npmCli = process.env.npm_execpath;
 
-for (const folder of ["website", "admin", "server"]) {
+for (const folder of ["website", "admin", "../Pocomat-Backend"]) {
   const args = [
     "--prefix",
     folder,

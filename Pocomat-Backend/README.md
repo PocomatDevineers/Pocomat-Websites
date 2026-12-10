@@ -67,6 +67,7 @@ tests/                  node:test tests
 | PUT | `/api/{ca,wd}-enrollments/:id/accept` · `/reject` | accept creates a student |
 | PATCH | `/api/<contacts, quotes, applications, seat-bookings>/:id/read` | body `{ "read": true }` |
 | DELETE | `/api/<any form endpoint>/:id` | |
+| POST | `/api/wd-team/import-original` | copies the 12 members of the website design (`content/team.json`, plus page-editor changes) into the empty team list |
 | POST | `/api/upload` (field `file`), `/api/upload/multiple` (field `files`) | multipart upload to Cloudinary |
 | GET | `/api/admin/session?section=` | |
 | POST | `/api/admin/request-otp`, `/api/admin/verify-otp`, `/api/admin/logout` | sign-in |
@@ -84,3 +85,4 @@ tests/                  node:test tests
 - New: `wd-quotes`, `abroad-downloads`, a `status` (draft/published/archived) on website content, `read` on applications and seat bookings, and seat booking type `consultation`.
 - Accepting an already-accepted enrollment is refused (it used to create duplicate students).
 - No secret has a default value in the code any more.
+- When a photo/file of a list item is replaced, or the item is deleted, the old upload is deleted from Cloudinary and the media list, unless another item or page edit still uses it.

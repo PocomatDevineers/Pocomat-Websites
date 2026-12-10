@@ -27,12 +27,10 @@ const CourseDetailPage = lazy(
   () => import("./Components/pages/CourseDetailPage"),
 );
 const NotFoundPage = lazy(() => import("./Components/pages/NotFoundPage"));
+// List pages whose content can come from the API, e.g. /computeracademy-news.
+// The whole path must match, so /computeracademy-course/accounting-courses is not a list.
 function managed(element: React.ReactNode, path: string, section: string) {
-  const kind = path.endsWith("-news")
-    ? "news"
-    : path.endsWith("-downloads")
-      ? "downloads"
-      : null;
+  const kind = /^\/[a-z]+-(news|downloads|courses)$/.exec(path)?.[1];
   return kind ? (
     <ManagedCollection section={section} kind={kind} fallback={element} />
   ) : (
@@ -86,17 +84,29 @@ export default function App() {
         <Route element={<Layout />}>
           <Route path={ROUTES.HOME} element={<HomePage />} />
           <Route path={ROUTES.ABOUT} element={<AboutPage />} />
-          <Route path={ROUTES.COURSES} element={<CoursesPage />} />
-          <Route path={ROUTES.SERVICES} element={<ServicesPage />} />
           <Route
-            path={ROUTES.TEAM}
+            path={ROUTES.COURSES}
             element={
               <ManagedCollection
                 section="devineers"
-                kind="team"
-                fallback={<TeamPage />}
+                kind="courses"
+                fallback={<CoursesPage />}
               />
             }
+          />
+          <Route
+            path={ROUTES.SERVICES}
+            element={
+              <ManagedCollection
+                section="devineers"
+                kind="services"
+                fallback={<ServicesPage />}
+              />
+            }
+          />
+          <Route
+            path={ROUTES.TEAM}
+            element={<TeamPage />}
           />
           <Route
             path={ROUTES.PORTFOLIO}

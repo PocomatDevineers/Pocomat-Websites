@@ -81,6 +81,8 @@ export async function startHarness(
         res.statusCode = 401;
         return res.end(JSON.stringify({ error: { message: "Missing signature" } }));
       }
+      // Delete request (uploader.destroy): answer like Cloudinary does.
+      if (/\/destroy$/.test(req.url || "")) return res.end(JSON.stringify({ result: "ok" }));
       res.end(
         JSON.stringify({
           public_id: publicId,

@@ -3,10 +3,7 @@
 import { Router, json, raw, type NextFunction, type Request, type Response } from "express";
 import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
-import { readFileSync } from "node:fs";
-import path from "node:path";
 import { z } from "zod";
-import { root } from "../config.js";
 import type { Auth } from "../lib/auth.js";
 import type { Gate } from "../lib/gate.js";
 import { logAction } from "../lib/notify.js";
@@ -17,24 +14,8 @@ import { Admin } from "../models/people.js";
 import type { Section } from "../sections.js";
 import { PUBLISHED, resources } from "./resources.js";
 
-export interface CatalogueField {
-  selector: string;
-  id: string;
-  tag: string;
-  index: number;
-  attribute: string;
-  value: string;
-  label: string;
-}
-export interface CataloguePage {
-  path: string;
-  title: string;
-  section: string;
-  fields: CatalogueField[];
-}
-export const catalogue = JSON.parse(
-  readFileSync(path.join(root, "content/catalogue.json"), "utf8"),
-) as CataloguePage[];
+import { catalogue, type CataloguePage } from "../lib/catalogue.js";
+export { catalogue };
 
 // Devineers admins also edit the "group" landing page.
 export const pageAllowed = (page: CataloguePage, section: Section) =>

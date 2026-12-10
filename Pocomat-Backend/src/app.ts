@@ -121,7 +121,7 @@ export function createApp(options: AppOptions = {}) {
   });
 
   for (const def of resources)
-    app.use("/api/" + def.key, resourceRouter(def, { gate, notify, formLimiter }));
+    app.use("/api/" + def.key, resourceRouter(def, { gate, notify, formLimiter, media }));
 
   app.use("/api", (_req, res) => res.status(404).json({ message: "API route not found." }));
 
