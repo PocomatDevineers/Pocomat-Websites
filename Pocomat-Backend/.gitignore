@@ -1,2 +1,10 @@
 node_modules/
+dist/
 .env
+.env.*
+!.env.example
+# Uploaded files in development (without Cloudinary)
+data/uploads/
+# Old JSON data files (import them with npm run import:legacy)
+data/content.json
+data/requests.json
