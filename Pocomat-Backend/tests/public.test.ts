@@ -66,18 +66,43 @@ test("submissions email the section's admins over SMTP (and only them)", async (
   await Admin.create({ name: "Study", email: "study@pocomat.test", sections: ["abroad"] });
   const res = await call("POST", "/api/ca-enrollments", { ...enrollment, course: "Database Management", notes: "<b>evening</b> please" });
   assert.equal(res.status, 201);
-  const mails = await h.waitForMail(1);
-  assert.equal(mails.length, 1);
-  assert.deepEqual(mails[0].to, ["academy@pocomat.test"]);
-  assert.match(mails[0].text, /Subject: New enrollment - Computer Academy/);
-  assert.match(mails[0].text, /Course: Database Management/);
+  // Two emails: the alert to the academy admin and the receipt to the visitor.
+  const mails = await h.waitForMail(2);
+  assert.equal(mails.length, 2);
+  const alerts = mails.filter((m) => m.to.includes("academy@pocomat.test"));
+  assert.equal(alerts.length, 1);
+  assert.deepEqual(alerts[0].to, ["academy@pocomat.test"]);
+  assert.ok(!mails.some((m) => m.to.includes("study@pocomat.test")), "other sections' admins get nothing");
+  assert.match(alerts[0].text, /Subject: New enrollment - Computer Academy/);
+  assert.match(alerts[0].text, /Course: Database Management/);
   // HTML in the visitor's text is escaped in the HTML version of the email.
-  assert.match(mails[0].text, /&lt;b&gt;evening&lt;\/b&gt;/);
+  assert.match(alerts[0].text, /&lt;b&gt;evening&lt;\/b&gt;/);
   assert.ok(h.smtpLogins.includes("mailer@pocomat.test:smtp-secret"), "SMTP login was used");
 });
 
 test("a form still saves when no admin exists to alert", async () => {
   const res = await call("POST", "/api/wd-contacts", forms[0][1]);
+  assert.equal(res.status, 201);
+  await new Promise((r) => setTimeout(r, 200));
+  // Only the visitor's receipt is sent; there is no admin to alert.
+  assert.deepEqual(h.mails.map((m) => m.to), [["a@b.co"]]);
+});
+
+test("the visitor gets a receipt with the reference and a status link, but none of their own text", async () => {
+  const res = await call("POST", "/api/wd-quotes", { ...forms[4][1], fullName: "Spam <a href=x>Click</a>", details: "Buy cheap things at spam.example" });
+  assert.equal(res.status, 201);
+  const [mail] = await h.waitForMail(1);
+  assert.deepEqual(mail.to, ["student@example.com"]);
+  assert.match(mail.text, /Subject: We received your quote request - Web Devineers/);
+  assert.ok(mail.text.includes("Reference: " + res.data.reference));
+  assert.ok(mail.text.includes("https://pocomat.com/application-status?ref=" + res.data.reference));
+  // Anyone can type any email address, so the receipt must not carry what they typed.
+  assert.ok(!mail.text.includes("Spam"), "name is not in the receipt");
+  assert.ok(!mail.text.includes("spam.example"), "message is not in the receipt");
+});
+
+test("no receipt is sent when the visitor gave no email address", async () => {
+  const res = await call("POST", "/api/ca-contacts", forms[1][1]);
   assert.equal(res.status, 201);
   await new Promise((r) => setTimeout(r, 200));
   assert.equal(h.mails.length, 0);

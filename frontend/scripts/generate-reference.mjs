@@ -838,6 +838,8 @@ for (const key of [
       (heading ? text(heading).trim() : "Pocomat Devineers") + " | POCOMAT",
   });
 }
+// Pages that are new in this rebuild (not captured from the original site).
+seoPages.push({ path: "/application-status", title: "Check Your Application | POCOMAT" });
 write("seo/routes.json", j(seoPages));
 const iconMarkup = [...icons]
   .map(([key, n]) => `${j(key)}:()=>(${jsx(n, { icon: true })})`)

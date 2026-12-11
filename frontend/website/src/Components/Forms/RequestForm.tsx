@@ -10,6 +10,7 @@ import {
   type ButtonHTMLAttributes,
 } from "react";
 import axios from "axios";
+import { Link } from "react-router-dom";
 import { submitRequest, type RequestKind } from "@/lib/apiClient/api";
 
 const FieldsContext = createContext({
@@ -100,6 +101,8 @@ export function ReferenceForm({
   const [feedback, setFeedback] = useState<{
     error: boolean;
     text: string;
+    // Set after a form with an email address is saved: links to the status page.
+    statusLink?: string;
   } | null>(null);
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -123,11 +126,16 @@ export function ReferenceForm({
         form.reset();
         setValues({});
       }
+      const trackable = kind !== "verification" && !!result.reference && !!data.email?.trim();
       setFeedback({
         error: kind === "verification" && result.verified === false,
         text:
           result.message ||
-          `Thank you. Your request has been received. Reference: ${result.reference}`,
+          `Thank you. Your request has been received. Reference: ${result.reference}` +
+            (trackable ? ". We also emailed you a receipt." : ""),
+        statusLink: trackable
+          ? "/application-status?ref=" + encodeURIComponent(result.reference!)
+          : undefined,
       });
     } catch (error) {
       const text = axios.isAxiosError(error)
@@ -167,6 +175,17 @@ export function ReferenceForm({
               }
             >
               {feedback.text}
+              {feedback.statusLink && (
+                <>
+                  {" "}
+                  <Link
+                    to={feedback.statusLink}
+                    className="font-bold underline whitespace-nowrap"
+                  >
+                    Check status →
+                  </Link>
+                </>
+              )}
             </div>
           )}
         </form>

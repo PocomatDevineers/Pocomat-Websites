@@ -57,6 +57,8 @@ for (const slug of [
     title: "Service · " + slug.replaceAll("-", " ") + " | POCOMAT",
   });
 for (const route of routes) {
+  // New pages (such as /application-status) have no captured design to edit.
+  if (route.path === "/application-status") continue;
   const f = full.find((r) => r.path === route.path);
   const key = f
     ? path.join("full", f.file)

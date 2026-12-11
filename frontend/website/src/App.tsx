@@ -1,4 +1,4 @@
-import { lazy, useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Route, Routes, Navigate, useLocation } from "react-router-dom";
 import { ContentProvider, ManagedCollection } from "./content/ContentProvider";
 function AdminRedirect() {
@@ -26,6 +26,9 @@ const QuotePage = lazy(() => import("./Components/pages/QuotePage"));
 const CourseDetailPage = lazy(
   () => import("./Components/pages/CourseDetailPage"),
 );
+const ApplicationStatusPage = lazy(
+  () => import("./Components/pages/ApplicationStatusPage"),
+);
 const NotFoundPage = lazy(() => import("./Components/pages/NotFoundPage"));
 // List pages whose content can come from the API, e.g. /computeracademy-news.
 // The whole path must match, so /computeracademy-course/accounting-courses is not a list.
@@ -50,6 +53,15 @@ export default function App() {
         <Route path="/admin-ca/*" element={<AdminRedirect />} />
         <Route path="/admin-as/*" element={<AdminRedirect />} />
         <Route path="/admin-pd/*" element={<AdminRedirect />} />
+        {/* Shared by all three websites, so it has its own simple header. */}
+        <Route
+          path="/application-status"
+          element={
+            <Suspense fallback={<div role="status">Loading…</div>}>
+              <ApplicationStatusPage />
+            </Suspense>
+          }
+        />
         {fullRoutes
           .filter((r) => r.section === "group")
           .map((r) => (

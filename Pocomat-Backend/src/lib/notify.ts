@@ -42,6 +42,33 @@ export function createNotifier(sendMail: SendMail) {
 }
 export type Notify = ReturnType<typeof createNotifier>;
 
+// Emails the visitor a receipt: "we received your enrollment, reference ...".
+// Anyone can type any email address into a form, so this email holds no text
+// the visitor typed (no name, no message). It cannot be used to send spam.
+export function createReceipt(sendMail: SendMail, siteUrl: string) {
+  return async function receipt(section: Section, what: string, to: string, reference: string) {
+    const link = new URL("/application-status", siteUrl);
+    link.searchParams.set("ref", reference);
+    const name = SECTION_NAME[section];
+    await sendMail({
+      to,
+      subject: `We received your ${what.toLowerCase()} - ${name}`,
+      text:
+        `Thank you for contacting Pocomat ${name}. We received your ${what.toLowerCase()}.\n\n` +
+        `Reference: ${reference}\n\n` +
+        `Check its status any time (you will need this email address):\n${link.href}\n\n` +
+        "If you did not send this, you can ignore this email.",
+      html:
+        `<div style="font-family:Arial,sans-serif;max-width:560px"><h2 style="color:#16a34a">We received your ${escapeHtml(what.toLowerCase())}</h2>` +
+        `<p>Thank you for contacting Pocomat ${name}.</p>` +
+        `<p>Reference: <strong style="font-family:monospace">${escapeHtml(reference)}</strong></p>` +
+        `<p><a href="${escapeHtml(link.href)}" style="display:inline-block;background:#16a34a;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:bold">Check status</a></p>` +
+        `<p style="color:#666;font-size:12px">You will need this email address to check the status. If you did not send this, you can ignore this email.</p></div>`,
+    });
+  };
+}
+export type Receipt = ReturnType<typeof createReceipt>;
+
 export function logAction(session: AdminSession, action: string) {
   return Audit.create({ email: session.email, section: session.section, action });
 }

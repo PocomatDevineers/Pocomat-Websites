@@ -19,7 +19,7 @@ import * as P from "../models/people.js";
 import type { Section } from "../sections.js";
 import { certificateCode, content, fieldErrors, forms } from "../lib/validation.js";
 import type { Gate } from "../lib/gate.js";
-import { logAction, type Notify } from "../lib/notify.js";
+import { logAction, type Notify, type Receipt } from "../lib/notify.js";
 import { releaseFiles, textValues } from "../lib/cleanup.js";
 import type { MediaStore } from "../lib/media.js";
 import { root } from "../config.js";
@@ -114,7 +114,7 @@ const badRequest = (res: Response, error: z.ZodError) => {
 
 export function resourceRouter(
   def: ResourceDef,
-  deps: { gate: Gate; notify: Notify; formLimiter: RequestHandler; media: MediaStore },
+  deps: { gate: Gate; notify: Notify; receipt: Receipt; formLimiter: RequestHandler; media: MediaStore },
 ) {
   const router = Router();
   const { gate } = deps;
@@ -192,6 +192,12 @@ export function resourceRouter(
       deps
         .notify(def.section, def.label, parsed.data)
         .catch((error: Error) => console.error("Admin alert email failed:", error.message));
+      // A receipt for the visitor, when they gave an email address.
+      const email = (parsed.data as { email?: string }).email;
+      if (email)
+        deps
+          .receipt(def.section, def.label, email, String(doc._id))
+          .catch((error: Error) => console.error("Visitor receipt email failed:", error.message));
       res.status(201).json({ success: true, reference: String(doc._id) });
     });
     if (def.studentModel) {

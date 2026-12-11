@@ -278,6 +278,18 @@ export function toItem(kind: string, d: Doc): ContentItem {
   }
 }
 
+// The words a course search looks through: title, category, description, facts and topics.
+export const searchText = (item: ContentItem) =>
+  [item.title, item.category, item.description, ...(item.facts || []), ...(item.list || [])]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+
+// Browsers ignore the "download" attribute for files on another website (such as
+// Cloudinary) and open the file in the same tab instead, so the visitor leaves
+// our site. Those files open in a new tab; files on our own site still download.
+export const isExternal = (url: string) => /^(https?:)?\/\//i.test(url);
+
 // Remembers each list for the page visit, so moving between pages does not reload it.
 const cache = new Map<string, Doc[]>();
 
@@ -321,7 +333,8 @@ export function ManagedCollection({
   const docs = useCollection(section, kind);
   const items = docs?.map((d) => toItem(kind, d)) ?? null;
   const [category, setCategory] = useState("All"),
-    [expanded, setExpanded] = useState<string | null>(null);
+    [expanded, setExpanded] = useState<string | null>(null),
+    [query, setQuery] = useState("");
   // Until something is published, the original designed section stays on the page.
   if (!items?.length) return <>{fallback}</>;
   const headings: Record<string, string> = {
@@ -337,7 +350,14 @@ export function ManagedCollection({
     "All",
     ...new Set(items.map((i) => i.category).filter((v): v is string => !!v)),
   ];
-  const shown = items.filter((i) => category === "All" || i.category === category);
+  // Course search: every word typed must appear somewhere in the course card.
+  const searchable = kind === "courses";
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = items.filter(
+    (i) =>
+      (category === "All" || i.category === category) &&
+      words.every((w) => searchText(i).includes(w)),
+  );
   return (
     <section className={"pc-managed" + (inline ? " pc-inline" : "")}>
       <div className="pc-content-container">
@@ -350,6 +370,20 @@ export function ManagedCollection({
               : "Devineers"}
         </div>
         <h1>{headings[kind]}</h1>
+        {searchable && (
+          <div className="pc-content-search">
+            <input
+              type="search"
+              placeholder="Search courses, e.g. design, accounting, 3 months"
+              aria-label="Search courses"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+            />
+            <span role="status">
+              {shown.length} of {items.length} courses
+            </span>
+          </div>
+        )}
         {categories.length > 2 && (
           <div className="pc-content-filters">
             {categories.map((c) => (
@@ -362,6 +396,19 @@ export function ManagedCollection({
               </button>
             ))}
           </div>
+        )}
+        {!shown.length && (
+          <p className="pc-content-empty">
+            No courses match your search.{" "}
+            <button
+              onClick={() => {
+                setQuery("");
+                setCategory("All");
+              }}
+            >
+              Show all courses
+            </button>
+          </p>
         )}
         <div className="pc-content-grid">
           {shown.map((item) => {
@@ -417,7 +464,7 @@ export function ManagedCollection({
                   {item.url && (
                     <a
                       href={item.url}
-                      {...(kind === "downloads"
+                      {...(kind === "downloads" && !isExternal(item.url)
                         ? { download: true }
                         : { target: "_blank", rel: "noopener noreferrer" })}
                     >

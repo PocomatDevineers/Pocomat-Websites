@@ -12,12 +12,13 @@ import { createAuth } from "./lib/auth.js";
 import { createMailer, type SendMail } from "./lib/email.js";
 import { createGate } from "./lib/gate.js";
 import { createMediaStore } from "./lib/media.js";
-import { createNotifier } from "./lib/notify.js";
+import { createNotifier, createReceipt } from "./lib/notify.js";
 import { renderPageHead, type PageMeta } from "./lib/seo.js";
 import { CmsPage, Meta } from "./models/cms.js";
 import { databaseReady } from "./db.js";
 import { adminRouter, catalogue } from "./routes/admin.js";
 import { resourceRouter, resources } from "./routes/resources.js";
+import { statusRouter } from "./routes/status.js";
 import { uploadRouter } from "./routes/upload.js";
 
 export interface AppOptions {
@@ -38,6 +39,7 @@ export function createApp(options: AppOptions = {}) {
   const gate = createGate(auth);
   const media = createMediaStore(config);
   const notify = createNotifier(sendMail);
+  const receipt = createReceipt(sendMail, config.siteUrl);
 
   const app = express();
   app.disable("x-powered-by");
@@ -77,6 +79,15 @@ export function createApp(options: AppOptions = {}) {
     message: { message: "Too many requests. Please try again in a few minutes." },
   });
 
+  // Status checks get their own limit, so checking does not use up the form limit.
+  const statusLimiter = rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: config.formLimit,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+    message: { message: "Too many requests. Please try again in a few minutes." },
+  });
+
   app.use(
     "/uploads",
     express.static(config.mediaDir, {
@@ -99,6 +110,7 @@ export function createApp(options: AppOptions = {}) {
   });
   app.use("/api/admin", adminRouter({ auth, gate, media, loginLimit: config.loginLimit }));
   app.use("/api/upload", uploadRouter({ gate, media }));
+  app.use("/api/status", statusRouter({ limiter: statusLimiter }));
 
   // Page text that admins changed in the page editor, for the public website.
   app.get("/api/content", async (_req, res) => {
@@ -131,7 +143,7 @@ export function createApp(options: AppOptions = {}) {
   });
 
   for (const def of resources)
-    app.use("/api/" + def.key, resourceRouter(def, { gate, notify, formLimiter, media }));
+    app.use("/api/" + def.key, resourceRouter(def, { gate, notify, receipt, formLimiter, media }));
 
   app.use("/api", (_req, res) => res.status(404).json({ message: "API route not found." }));
 

@@ -104,3 +104,21 @@ export async function submitRequest(kind: RequestKind, data: Fields): Promise<Su
   const response = await api.post<SubmitResult>(form.endpoint, form.body(data));
   return response.data;
 }
+
+// "Check my application": the reference from the form and the email the visitor used.
+export interface RequestStatus {
+  reference: string;
+  kind: string;
+  section: "academy" | "study" | "devineers";
+  sectionName: string;
+  status: "pending" | "accepted" | "rejected" | "received" | "seen";
+  course?: string;
+  submittedAt: string;
+}
+export async function checkStatus(reference: string, email: string): Promise<RequestStatus> {
+  const response = await api.post<RequestStatus>("/status", {
+    reference: reference.trim(),
+    email: email.trim(),
+  });
+  return response.data;
+}
