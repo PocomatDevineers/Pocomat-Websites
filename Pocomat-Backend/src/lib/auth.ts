@@ -13,7 +13,7 @@ import {
   scryptSync,
   timingSafeEqual,
 } from "node:crypto";
-import { Admin } from "../models/people.js";
+import { Admin, AdminSessionDoc } from "../models/people.js";
 import { CODE, SECTION_NAME, type Section } from "../sections.js";
 import type { SendMail } from "./email.js";
 
@@ -63,10 +63,6 @@ export function createAuth(options: {
   clock?: () => number;
 }) {
   const clock = options.clock || Date.now;
-  const sessions = new Map<
-    string,
-    { email: string; section: Section; csrf: string; expires: number }
-  >();
   const pending = new Map<
     string,
     { hash: string; expires: number; attempts: number; sentAt: number }
@@ -78,7 +74,18 @@ export function createAuth(options: {
   function purge() {
     const now = clock();
     for (const [k, v] of pending) if (v.expires < now) pending.delete(k);
-    for (const [k, v] of sessions) if (v.expires < now) sessions.delete(k);
+  }
+  async function createSession(email: string, section: Section) {
+    const token = randomBytes(32).toString("hex"),
+      csrf = randomBytes(24).toString("hex");
+    await AdminSessionDoc.create({
+      tokenHash: digest(token),
+      email,
+      section,
+      csrf,
+      expiresAt: new Date(clock() + 8 * 60 * 60 * 1000),
+    });
+    return { token, csrf };
   }
   return {
     // Path=/api so the cookie also reaches /api/ca-courses and the other resource routes.
@@ -144,14 +151,7 @@ export function createAuth(options: {
       pending.delete(id);
       const admin = await account(email, section);
       if (!admin) return null;
-      const token = randomBytes(32).toString("hex"),
-        csrf = randomBytes(24).toString("hex");
-      sessions.set(digest(token), {
-        email: admin.email,
-        section,
-        csrf,
-        expires: clock() + 8 * 60 * 60 * 1000,
-      });
+      const { token, csrf } = await createSession(admin.email, section);
       return { token, email: admin.email as string, section, csrf };
     },
     async login(email: string, password: string, section: Section) {
@@ -161,14 +161,7 @@ export function createAuth(options: {
         sections: CODE[section],
       }).select("+password");
       if (!admin || !verifyPassword(password, admin.password)) return null;
-      const token = randomBytes(32).toString("hex"),
-        csrf = randomBytes(24).toString("hex");
-      sessions.set(digest(token), {
-        email: admin.email,
-        section,
-        csrf,
-        expires: clock() + 8 * 60 * 60 * 1000,
-      });
+      const { token, csrf } = await createSession(admin.email, section);
       return {
         token,
         email: admin.email as string,
@@ -184,11 +177,21 @@ export function createAuth(options: {
       purge();
       const token = readToken(header);
       if (!token) return null;
-      const stored = sessions.get(digest(token));
+      const tokenHash = digest(token);
+      const stored = await AdminSessionDoc.findOne({ tokenHash }).lean<{
+        email: string;
+        section: Section;
+        csrf: string;
+        expiresAt: Date;
+      }>();
       if (!stored) return null;
+      if (new Date(stored.expiresAt).getTime() <= clock()) {
+        await AdminSessionDoc.deleteOne({ tokenHash });
+        return null;
+      }
       const admin = await account(stored.email, stored.section);
       if (!admin) {
-        sessions.delete(digest(token));
+        await AdminSessionDoc.deleteOne({ tokenHash });
         return null;
       }
       return {
@@ -200,9 +203,9 @@ export function createAuth(options: {
         csrf: stored.csrf,
       };
     },
-    logout(header: string | undefined) {
+    async logout(header: string | undefined) {
       const token = readToken(header);
-      if (token) sessions.delete(digest(token));
+      if (token) await AdminSessionDoc.deleteOne({ tokenHash: digest(token) });
     },
   };
 }

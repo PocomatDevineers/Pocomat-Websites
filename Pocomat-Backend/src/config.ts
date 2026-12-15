@@ -20,6 +20,7 @@ export interface Config {
   trustProxy: number;
   formLimit: number;
   loginLimit: number;
+  enableSwagger: boolean;
   cookie: { secure: boolean; sameSite: "Strict" | "Lax" | "None" };
   cloudinary: {
     cloudName?: string;
@@ -75,6 +76,7 @@ export function loadConfig(env = process.env): Config {
     trustProxy: Number(env.TRUST_PROXY || 0),
     formLimit: Number(env.FORM_RATE_LIMIT || 20),
     loginLimit: Number(env.LOGIN_RATE_LIMIT || 12),
+    enableSwagger: env.ENABLE_SWAGGER ? env.ENABLE_SWAGGER === "true" : !production,
     cookie: {
       secure: env.COOKIE_SECURE ? env.COOKIE_SECURE === "true" : production,
       sameSite: ["Strict", "Lax", "None"].includes(sameSite) ? sameSite : "Strict",

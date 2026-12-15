@@ -56,3 +56,12 @@ const adminSchema = new Schema(
   { timestamps: true },
 );
 export const Admin = model("Admin", adminSchema);
+
+const adminSessionSchema = new Schema({
+  tokenHash: { type: String, required: true, unique: true },
+  email: { type: String, required: true, lowercase: true, trim: true },
+  section: { type: String, required: true, enum: ["academy", "study", "devineers"] },
+  csrf: { type: String, required: true },
+  expiresAt: { type: Date, required: true, index: { expires: 0 } },
+});
+export const AdminSessionDoc = model("AdminSession", adminSessionSchema);

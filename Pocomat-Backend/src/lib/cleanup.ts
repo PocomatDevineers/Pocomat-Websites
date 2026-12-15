@@ -8,7 +8,7 @@ import { CmsPage, Media } from "../models/cms.js";
 import type { MediaStore } from "./media.js";
 
 // Models that never hold website file addresses.
-const SKIP = new Set(["Media", "Audit", "Meta", "Admin", "CmsPage"]);
+const SKIP = new Set(["Media", "Audit", "Meta", "Admin", "AdminSession", "CmsPage"]);
 
 async function stillUsed(url: string) {
   if (await CmsPage.exists({ "fields.value": url })) return true;

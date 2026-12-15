@@ -1,6 +1,9 @@
 // Swagger UI (/api/docs) and OpenAPI JSON (/api/docs.json).
 import test, { after, before } from "node:test";
 import assert from "node:assert/strict";
+import type { AddressInfo } from "node:net";
+import { createApp } from "../src/app.js";
+import { loadConfig } from "../src/config.js";
 import { resources } from "../src/routes/resources.js";
 import { client, startHarness, type Harness } from "./helpers.js";
 
@@ -49,4 +52,19 @@ test("Swagger UI is served at /api/docs/ with external init script", async () =>
   const initJs = await call("GET", "/api/docs/swagger-ui-init.js");
   assert.equal(initJs.status, 200);
   assert.match(String(initJs.data), /Pocomat API/);
+});
+
+test("Swagger UI and OpenAPI JSON are disabled in production by default", async () => {
+  const { app } = createApp({ config: loadConfig({ NODE_ENV: "production" }) });
+  const server = app.listen(0, "127.0.0.1");
+  await new Promise((resolve) => server.once("listening", resolve));
+  const { port } = server.address() as AddressInfo;
+  try {
+    const jsonRes = await fetch(`http://127.0.0.1:${port}/api/docs.json`);
+    const uiRes = await fetch(`http://127.0.0.1:${port}/api/docs/`);
+    assert.equal(jsonRes.status, 404);
+    assert.equal(uiRes.status, 404);
+  } finally {
+    await new Promise((resolve) => server.close(resolve));
+  }
 });

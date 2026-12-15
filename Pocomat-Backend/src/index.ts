@@ -28,7 +28,7 @@ async function connectWithRetry() {
 const { app, config: used } = createApp({ config });
 const server = app.listen(used.port, used.host, () => {
   console.log(`Pocomat API: http://${used.host}:${used.port}`);
-  console.log(`Swagger Docs: http://${used.host}:${used.port}/api/docs`);
+  if (used.enableSwagger) console.log(`Swagger Docs: http://${used.host}:${used.port}/api/docs`);
   console.log(`Email: ${used.smtp.host ? "SMTP " + used.smtp.host : "not configured (emails are printed here)"}`);
   console.log(
     `Uploads: ${used.cloudinary.cloudName && used.cloudinary.apiKey && used.cloudinary.apiSecret ? "Cloudinary" : used.production ? "NOT configured" : "local folder " + used.mediaDir}`,

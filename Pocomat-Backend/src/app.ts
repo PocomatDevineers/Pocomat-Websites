@@ -105,22 +105,24 @@ export function createApp(options: AppOptions = {}) {
     const ok = databaseReady();
     res.status(ok ? 200 : 503).json({ status: ok ? "ok" : "error", database: ok ? "connected" : "disconnected" });
   });
-  // Interactive OpenAPI / Swagger UI (available even when the database is disconnected).
-  const openApiSpec = buildOpenApiSpec();
-  app.get("/api/docs.json", (_req, res) => {
-    res.json(openApiSpec);
-  });
-  app.use(
-    "/api/docs",
-    swaggerUi.serve,
-    swaggerUi.setup(openApiSpec, {
-      customSiteTitle: "Pocomat API Docs",
-      swaggerOptions: {
-        withCredentials: true,
-        persistAuthorization: true,
-      },
-    }),
-  );
+  // Interactive OpenAPI / Swagger UI (enabled in dev; set ENABLE_SWAGGER=true in production if needed).
+  if (config.enableSwagger) {
+    const openApiSpec = buildOpenApiSpec();
+    app.get("/api/docs.json", (_req, res) => {
+      res.json(openApiSpec);
+    });
+    app.use(
+      "/api/docs",
+      swaggerUi.serve,
+      swaggerUi.setup(openApiSpec, {
+        customSiteTitle: "Pocomat API Docs",
+        swaggerOptions: {
+          withCredentials: true,
+          persistAuthorization: true,
+        },
+      }),
+    );
+  }
   // Without a database no API call can work: answer at once with a clear message.
   app.use("/api", (_req, res, next) => {
     if (databaseReady()) return next();

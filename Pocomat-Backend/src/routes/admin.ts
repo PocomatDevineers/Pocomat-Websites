@@ -304,8 +304,8 @@ export function adminRouter(deps: {
     });
   });
 
-  router.post("/logout", (req, res) => {
-    auth.logout(req.get("cookie"));
+  router.post("/logout", async (req, res) => {
+    await auth.logout(req.get("cookie"));
     res.set("Set-Cookie", auth.cookie("", 0));
     res.json({ success: true });
   });
