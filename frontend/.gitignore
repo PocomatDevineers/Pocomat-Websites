@@ -14,6 +14,7 @@ node_modules/
 /coverage
 
 # production builds (made by "npm run build")
+.next/
 /build
 dist/
 

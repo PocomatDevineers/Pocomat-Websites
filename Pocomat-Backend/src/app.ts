@@ -4,6 +4,7 @@ import express, { type NextFunction, type Request, type Response } from "express
 import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
+import swaggerUi from "swagger-ui-express";
 import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
@@ -14,6 +15,7 @@ import { createGate } from "./lib/gate.js";
 import { createMediaStore } from "./lib/media.js";
 import { createNotifier, createReceipt } from "./lib/notify.js";
 import { renderPageHead, type PageMeta } from "./lib/seo.js";
+import { buildOpenApiSpec } from "./lib/swagger.js";
 import { CmsPage, Meta } from "./models/cms.js";
 import { databaseReady } from "./db.js";
 import { adminRouter, catalogue } from "./routes/admin.js";
@@ -103,6 +105,22 @@ export function createApp(options: AppOptions = {}) {
     const ok = databaseReady();
     res.status(ok ? 200 : 503).json({ status: ok ? "ok" : "error", database: ok ? "connected" : "disconnected" });
   });
+  // Interactive OpenAPI / Swagger UI (available even when the database is disconnected).
+  const openApiSpec = buildOpenApiSpec();
+  app.get("/api/docs.json", (_req, res) => {
+    res.json(openApiSpec);
+  });
+  app.use(
+    "/api/docs",
+    swaggerUi.serve,
+    swaggerUi.setup(openApiSpec, {
+      customSiteTitle: "Pocomat API Docs",
+      swaggerOptions: {
+        withCredentials: true,
+        persistAuthorization: true,
+      },
+    }),
+  );
   // Without a database no API call can work: answer at once with a clear message.
   app.use("/api", (_req, res, next) => {
     if (databaseReady()) return next();

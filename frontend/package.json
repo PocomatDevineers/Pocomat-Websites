@@ -1,23 +1,32 @@
 {
-  "name": "pocomat-complete",
-  "version": "1.0.0",
+  "name": "pocomat-frontend",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22.13"
   },
   "scripts": {
-    "postinstall": "node scripts/install.mjs",
-    "install:all": "node scripts/install.mjs",
     "dev": "node scripts/dev.mjs",
-    "build": "npm --prefix ../Pocomat-Backend run build && npm --prefix website run build && npm --prefix admin run build && node scripts/write-page-html.mjs",
-    "start": "npm --prefix ../Pocomat-Backend start",
-    "test": "node --test tests/packaging.test.mjs && npm --prefix website test && npm --prefix admin test && npm --prefix ../Pocomat-Backend test",
-    "reference:generate": "node scripts/generate-reference.mjs && node scripts/prepare-visual-reference.mjs && node scripts/generate-admin-catalogue.mjs",
+    "dev:next": "next dev --hostname 127.0.0.1 --port 3000",
+    "dev:server": "npm --prefix ../Pocomat-Backend run dev",
+    "build": "next build",
+    "start": "next start",
+    "typecheck": "tsc --noEmit",
     "admin:setup": "npm --prefix ../Pocomat-Backend run admin:setup",
-    "admin:catalogue": "node scripts/generate-admin-catalogue.mjs",
-    "dev:website": "npm --prefix website run dev",
-    "dev:admin": "npm --prefix admin run dev",
-    "dev:server": "npm --prefix ../Pocomat-Backend run dev"
+    "test:backend": "npm --prefix ../Pocomat-Backend test"
+  },
+  "dependencies": {
+    "axios": "^1.20.0",
+    "lucide-react": "^1.56.0",
+    "next": "^15.5.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.1",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "typescript": "~5.8.3"
   }
 }

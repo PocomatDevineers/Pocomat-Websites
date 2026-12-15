@@ -306,6 +306,7 @@ export const adminAccount = z
   .object({
     name: text(1, 100),
     email,
+    password: z.string().min(6, "Password must be at least 6 characters.").max(200).optional(),
     sections: z.array(z.enum(["ca", "abroad", "wd"])).min(1, "Choose at least one section."),
   })
   .strict();

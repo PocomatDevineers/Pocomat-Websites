@@ -4,7 +4,7 @@ import { Router, json, raw, type NextFunction, type Request, type Response } fro
 import { rateLimit } from "express-rate-limit";
 import mongoose from "mongoose";
 import { z } from "zod";
-import type { Auth } from "../lib/auth.js";
+import { hashPassword, type Auth } from "../lib/auth.js";
 import type { Gate } from "../lib/gate.js";
 import { logAction } from "../lib/notify.js";
 import { cleanName, fileExtension, MAX_UPLOAD_BYTES, MEDIA_TYPES, type MediaStore } from "../lib/media.js";
@@ -97,6 +97,25 @@ export function adminRouter(deps: {
     message: { message: "Too many sign-in attempts. Try again in 15 minutes." },
   });
   const login = z.object({ email: z.string().trim().email().max(200), section: sectionSchema });
+  router.post("/login", loginLimiter, json({ limit: "4kb" }), async (req, res) => {
+    const parsed = login
+      .extend({ password: z.string().min(1).max(200) })
+      .safeParse(req.body);
+    if (!parsed.success)
+      return void res.status(400).json({ message: "Enter your email and password." });
+    const s = await auth.login(parsed.data.email, parsed.data.password, parsed.data.section);
+    if (!s)
+      return void res.status(401).json({ message: "Invalid email or password for this section." });
+    res.set("Set-Cookie", auth.cookie(s.token, 8 * 60 * 60));
+    res.json({
+      email: s.email,
+      name: s.name,
+      role: s.role,
+      section: s.section,
+      csrf: s.csrf,
+      authenticated: true,
+    });
+  });
   router.post("/request-otp", loginLimiter, json({ limit: "4kb" }), async (req, res) => {
     const parsed = login.safeParse(req.body);
     if (!parsed.success) return void res.status(400).json({ message: "Enter a valid admin email." });
@@ -229,7 +248,13 @@ export function adminRouter(deps: {
     if (!parsed.success) return void res.status(400).json({ message: parsed.error.issues[0].message });
     if (await Admin.exists({ email: parsed.data.email.toLowerCase() }))
       return void res.status(409).json({ message: "An admin with this email already exists." });
-    const created = await Admin.create({ ...parsed.data, sections: [...new Set(parsed.data.sections)], role: "admin" });
+    const { password, ...rest } = parsed.data;
+    const created = await Admin.create({
+      ...rest,
+      ...(password ? { password: hashPassword(password) } : {}),
+      sections: [...new Set(rest.sections)],
+      role: "admin",
+    });
     await logAction(session(res), "Added admin " + created.email);
     res.status(201).json(view(created));
   });
@@ -243,6 +268,7 @@ export function adminRouter(deps: {
       return void res.status(400).json({ message: "A super admin keeps access to all three sections." });
     target.name = parsed.data.name;
     target.sections = [...new Set(parsed.data.sections)];
+    if (parsed.data.password) target.password = hashPassword(parsed.data.password);
     await target.save();
     await logAction(session(res), "Updated admin " + target.email);
     res.json(view(target));

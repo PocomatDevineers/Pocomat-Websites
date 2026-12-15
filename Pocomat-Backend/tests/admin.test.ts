@@ -14,6 +14,51 @@ before(async () => {
 beforeEach(() => h.reset());
 after(() => h.stop());
 
+test("email + password sign-in sets HttpOnly cookie and rejects wrong password or section", async () => {
+  const { saveAdmin } = await import("../src/scripts/setup-admin.js");
+  await saveAdmin("boss@pocomat.test", "Super Admin", ["academy", "study", "devineers"], "super123");
+  await saveAdmin("pass@pocomat.test", "Pass Admin", ["academy"], "secret123");
+  const badPass = await call("POST", "/api/admin/login", {
+    email: "pass@pocomat.test",
+    password: "wrong",
+    section: "academy",
+  });
+  assert.equal(badPass.status, 401);
+  const badSection = await call("POST", "/api/admin/login", {
+    email: "pass@pocomat.test",
+    password: "secret123",
+    section: "study",
+  });
+  assert.equal(badSection.status, 401);
+  const ok = await call("POST", "/api/admin/login", {
+    email: "pass@pocomat.test",
+    password: "secret123",
+    section: "academy",
+  });
+  assert.equal(ok.status, 200);
+  assert.equal(ok.data.authenticated, true);
+  assert.ok(ok.data.csrf);
+  assert.match(ok.headers.get("set-cookie") || "", /pocomat_admin=.*HttpOnly/);
+
+  // Legacy bcrypt ($2b$) password hashes stored in MongoDB also work.
+  const bcrypt = (await import("bcryptjs")).default;
+  const { Admin } = await import("../src/models/people.js");
+  await Admin.create({
+    name: "Legacy",
+    email: "legacy@pocomat.test",
+    password: bcrypt.hashSync("legacyPass99", 10),
+    role: "admin",
+    sections: ["ca"],
+  });
+  const legacyOk = await call("POST", "/api/admin/login", {
+    email: "legacy@pocomat.test",
+    password: "legacyPass99",
+    section: "academy",
+  });
+  assert.equal(legacyOk.status, 200);
+  assert.equal(legacyOk.data.authenticated, true);
+});
+
 test("OTP sign-in: code arrives by SMTP, cookie is HttpOnly, code cannot be reused", async () => {
   const admin = await signIn(h, "academy@pocomat.test", "academy");
   assert.match(admin.setCookie, /HttpOnly/);

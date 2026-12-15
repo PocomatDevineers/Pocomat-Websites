@@ -58,7 +58,7 @@ export function loadConfig(env = process.env): Config {
         // Local development servers: never trusted in production.
         ...(production
           ? []
-          : [5173, 5174, 4173].flatMap((port) => [
+          : [3000, 5173, 5174, 4173].flatMap((port) => [
               `http://localhost:${port}`,
               `http://127.0.0.1:${port}`,
             ])),

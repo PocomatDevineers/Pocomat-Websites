@@ -5,10 +5,12 @@
 //    cookie (JavaScript cannot read it) plus a CSRF token that must be sent in
 //    the x-csrf-token header on every change.
 // Sessions are kept in memory, so restarting the server signs everyone out.
+import bcrypt from "bcryptjs";
 import {
   createHash,
   randomBytes,
   randomInt,
+  scryptSync,
   timingSafeEqual,
 } from "node:crypto";
 import { Admin } from "../models/people.js";
@@ -26,6 +28,27 @@ export interface AdminSession {
 
 const COOKIE = "pocomat_admin";
 const digest = (s: string) => createHash("sha256").update(s).digest("hex");
+
+export function hashPassword(password: string): string {
+  const salt = randomBytes(16).toString("hex");
+  const hash = scryptSync(password, salt, 64).toString("hex");
+  return `scrypt$${salt}$${hash}`;
+}
+
+export function verifyPassword(password: string, stored: string | undefined): boolean {
+  if (!stored) return false;
+  if (stored.startsWith("scrypt$")) {
+    const [, salt, hex] = stored.split("$");
+    if (!salt || !hex) return false;
+    const expected = Buffer.from(hex, "hex");
+    const actual = scryptSync(password, salt, expected.length);
+    return actual.length === expected.length && timingSafeEqual(actual, expected);
+  }
+  if (/^\$2[aby]\$/.test(stored)) {
+    return bcrypt.compareSync(password, stored);
+  }
+  return false;
+}
 const readToken = (header: string | undefined) =>
   (header || "")
     .split(";")
@@ -130,6 +153,30 @@ export function createAuth(options: {
         expires: clock() + 8 * 60 * 60 * 1000,
       });
       return { token, email: admin.email as string, section, csrf };
+    },
+    async login(email: string, password: string, section: Section) {
+      purge();
+      const admin = await Admin.findOne({
+        email: email.toLowerCase().trim(),
+        sections: CODE[section],
+      }).select("+password");
+      if (!admin || !verifyPassword(password, admin.password)) return null;
+      const token = randomBytes(32).toString("hex"),
+        csrf = randomBytes(24).toString("hex");
+      sessions.set(digest(token), {
+        email: admin.email,
+        section,
+        csrf,
+        expires: clock() + 8 * 60 * 60 * 1000,
+      });
+      return {
+        token,
+        email: admin.email as string,
+        name: admin.name as string,
+        role: admin.role as "super-admin" | "admin",
+        section,
+        csrf,
+      };
     },
     // Looks the admin up again on every request, so removing an admin or
     // taking away a section ends their session straight away.
