@@ -25,6 +25,7 @@ import type { MediaStore } from "../lib/media.js";
 import { root } from "../config.js";
 import { CmsPage } from "../models/cms.js";
 import { catalogue } from "../lib/catalogue.js";
+import { migrateTeam } from "../scripts/migrate-team.js";
 
 export interface ResourceDef {
   key: string;
@@ -55,6 +56,8 @@ export const resources: ResourceDef[] = [
   { key: "ca-downloads", label: "Download", section: "academy", model: C.CADownload, type: "content", schema: content.download, sort: newest, titleField: "name" },
   { key: "wd-downloads", label: "Download", section: "devineers", model: C.WDDownload, type: "content", schema: content.download, sort: newest, titleField: "name" },
   { key: "abroad-downloads", label: "Download", section: "study", model: C.AbroadDownload, type: "content", schema: content.download, sort: newest, titleField: "name" },
+  { key: "wd-team-groups", label: "Team group", section: "devineers", model: C.TeamGroup, type: "private", schema: content.teamGroup, sort: { order: 1, createdAt: 1 }, titleField: "name" },
+  { key: "wd-team-roles", label: "Team role", section: "devineers", model: C.TeamRole, type: "private", schema: content.teamRole, sort: { rank: 1, createdAt: 1 }, titleField: "title" },
   { key: "wd-team", label: "Team member", section: "devineers", model: C.WDTeamMember, type: "content", schema: content.team, sort: ordered, titleField: "name" },
   { key: "wd-services", label: "Service", section: "devineers", model: C.WDService, type: "content", schema: content.service, sort: ordered, titleField: "title" },
   { key: "wd-portfolio", label: "Portfolio item", section: "devineers", model: C.WDPortfolio, type: "content", schema: content.portfolio, sort: { featured: -1, order: 1, createdAt: -1 }, titleField: "title" },
@@ -160,6 +163,140 @@ export function resourceRouter(
   router.get("/", async (req, res) => {
     const everything = def.type !== "content" || req.query.all === "true";
     if (everything && !(await gate.check(req, res, def.section))) return;
+    if (def.key === "wd-team-roles") {
+      const [groups, roles] = await Promise.all([
+        C.TeamGroup.find().sort({ order: 1, createdAt: 1 }).lean<any[]>(),
+        C.TeamRole.find().sort({ rank: 1, createdAt: 1 }).lean<any[]>(),
+      ]);
+      const groupMap = new Map(groups.map((g) => [String(g._id), g]));
+      const groupRank = new Map(groups.map((g, i) => [String(g._id), i]));
+      const enriched = roles
+        .map((r) => {
+          const g = groupMap.get(String(r.group));
+          return {
+            ...r,
+            groupInfo: g ? { _id: String(g._id), name: g.name, order: g.order, layout: g.layout } : null,
+          };
+        })
+        .sort((a, b) => {
+          const ga = groupRank.get(String(a.group)) ?? Number.MAX_SAFE_INTEGER;
+          const gb = groupRank.get(String(b.group)) ?? Number.MAX_SAFE_INTEGER;
+          if (ga !== gb) return ga - gb;
+          if (a.rank !== b.rank) return (a.rank ?? 0) - (b.rank ?? 0);
+          return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+        });
+      res.set("Cache-Control", "no-store");
+      return void res.json(enriched);
+    }
+    if (def.key === "wd-team") {
+      if (everything) {
+        const [groups, roles, members] = await Promise.all([
+          C.TeamGroup.find().sort({ order: 1, createdAt: 1 }).lean<any[]>(),
+          C.TeamRole.find().sort({ rank: 1, createdAt: 1 }).lean<any[]>(),
+          C.WDTeamMember.find().lean<any[]>(),
+        ]);
+        const groupMap = new Map(groups.map((g) => [String(g._id), g]));
+        const roleMap = new Map(roles.map((r) => [String(r._id), r]));
+        const enriched = members
+          .map((m) => {
+            const roleDoc = m.roleId ? roleMap.get(String(m.roleId)) : undefined;
+            const groupDoc = roleDoc ? groupMap.get(String(roleDoc.group)) : undefined;
+            return {
+              ...m,
+              roleInfo:
+                roleDoc && groupDoc
+                  ? {
+                      _id: String(roleDoc._id),
+                      title: roleDoc.title,
+                      rank: roleDoc.rank,
+                      groupId: String(groupDoc._id),
+                      groupName: groupDoc.name,
+                      groupOrder: groupDoc.order ?? Number.MAX_SAFE_INTEGER,
+                    }
+                  : null,
+            };
+          })
+          .sort((a, b) => {
+            const ga = a.roleInfo?.groupOrder ?? Number.MAX_SAFE_INTEGER;
+            const gb = b.roleInfo?.groupOrder ?? Number.MAX_SAFE_INTEGER;
+            if (ga !== gb) return ga - gb;
+            const oa = typeof a.order === "number" ? a.order : Number.MAX_SAFE_INTEGER;
+            const ob = typeof b.order === "number" ? b.order : Number.MAX_SAFE_INTEGER;
+            if (oa !== ob) return oa - ob;
+            const ra = a.roleInfo?.rank ?? Number.MAX_SAFE_INTEGER;
+            const rb = b.roleInfo?.rank ?? Number.MAX_SAFE_INTEGER;
+            if (ra !== rb) return ra - rb;
+            return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+          });
+        res.set("Cache-Control", "no-store");
+        return void res.json(enriched);
+      }
+
+      // Public response: published members grouped by visible TeamGroup, omitting empty groups.
+      const visibleGroups = await C.TeamGroup.find({ visible: true })
+        .sort({ order: 1, createdAt: 1 })
+        .lean<any[]>();
+      if (!visibleGroups.length) return void res.json({ groups: [] });
+      const groupIds = visibleGroups.map((g) => g._id);
+      const roles = await C.TeamRole.find({ group: { $in: groupIds } }).lean<any[]>();
+      if (!roles.length) return void res.json({ groups: [] });
+      const roleMap = new Map(roles.map((r) => [String(r._id), r]));
+      const members = await C.WDTeamMember.find({
+        ...PUBLISHED,
+        roleId: { $in: roles.map((r) => r._id) },
+      }).lean<any[]>();
+
+      const grouped = visibleGroups
+        .map((group) => {
+          const groupId = String(group._id);
+          const groupMembers = members
+            .filter((m) => {
+              const r = m.roleId ? roleMap.get(String(m.roleId)) : undefined;
+              return r && String(r.group) === groupId;
+            })
+            .sort((a, b) => {
+              const oa = typeof a.order === "number" ? a.order : Number.POSITIVE_INFINITY;
+              const ob = typeof b.order === "number" ? b.order : Number.POSITIVE_INFINITY;
+              if (oa !== ob) return oa - ob;
+              const ra = roleMap.get(String(a.roleId))?.rank ?? 0;
+              const rb = roleMap.get(String(b.roleId))?.rank ?? 0;
+              if (ra !== rb) return ra - rb;
+              return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+            })
+            .map((m) => {
+              const r = roleMap.get(String(m.roleId))!;
+              return {
+                _id: String(m._id),
+                name: m.name,
+                role: r.title,
+                roleId: String(r._id),
+                roleRank: r.rank ?? 0,
+                specialization: m.specialization || "",
+                experience: m.experience || "",
+                bio: m.bio || "",
+                skills: Array.isArray(m.skills) ? m.skills : [],
+                image: m.image || "",
+                linkedin: m.linkedin || "",
+                instagram: m.instagram || "",
+                github: m.github || "",
+                website: m.website || "",
+                email: m.email || "",
+                order: typeof m.order === "number" ? m.order : undefined,
+                featured: !!m.featured,
+                status: m.status || "published",
+              };
+            });
+          return {
+            _id: groupId,
+            name: group.name,
+            order: group.order,
+            layout: group.layout || "grid",
+            members: groupMembers,
+          };
+        })
+        .filter((g) => g.members.length > 0);
+      return void res.json({ groups: grouped });
+    }
     const filter: Record<string, unknown> = everything ? {} : { ...PUBLISHED };
     for (const name of def.filters || []) {
       const value = req.query[name];
@@ -255,17 +392,53 @@ export function resourceRouter(
           res.status(409).json({ message: "The team list already has members." });
           return;
         }
-        const members = content.team.array().parse(await originalTeamWithEdits());
+        const rawMembers = await originalTeamWithEdits();
         const docs = await def.model.insertMany(
-          members.map((m) => ({ ...m, status: "published" })),
+          rawMembers.map((m) => ({ ...m, status: "published" })),
         );
-        await logAction(res.locals.admin, `Copied ${docs.length} original team members`);
-        res.status(201).json(docs);
+        await migrateTeam();
+        const populated = await def.model.find({ _id: { $in: docs.map((d) => d._id) } }).lean();
+        await logAction(res.locals.admin, `Copied ${populated.length} original team members`);
+        res.status(201).json(populated);
       });
     router.post("/", admin, async (req, res) => {
       const parsed = def.schema!.safeParse(req.body);
       if (!parsed.success) return void badRequest(res, parsed.error);
-      const doc = await def.model.create(parsed.data);
+      const data: Record<string, any> = { ...parsed.data };
+      if (def.key === "wd-team-groups") {
+        const dup = await C.TeamGroup.findOne({ name: data.name })
+          .collation({ locale: "en", strength: 2 })
+          .lean();
+        if (dup)
+          return void res.status(409).json({ message: "A team group with this name already exists." });
+      }
+      if (def.key === "wd-team-roles") {
+        if (!(await C.TeamGroup.exists({ _id: data.group }))) {
+          return void res.status(400).json({
+            message: "Please check the form fields (group: Referenced team group does not exist.)",
+            errors: { group: "Referenced team group does not exist." },
+          });
+        }
+        const dup = await C.TeamRole.findOne({ group: data.group, title: data.title })
+          .collation({ locale: "en", strength: 2 })
+          .lean();
+        if (dup)
+          return void res
+            .status(409)
+            .json({ message: "A team role with this title already exists in this group." });
+      }
+      if (def.key === "wd-team") {
+        const roleDoc = await C.TeamRole.findById(data.roleId).lean<{ _id: any; title: string }>();
+        if (!roleDoc) {
+          return void res.status(400).json({
+            message: "Please check the form fields (roleId: Referenced team role does not exist.)",
+            errors: { roleId: "Referenced team role does not exist." },
+          });
+        }
+        if (!data.role) data.role = roleDoc.title;
+        if (data.order === null) delete data.order;
+      }
+      const doc = await def.model.create(data);
       await logAction(res.locals.admin, `Created ${def.label.toLowerCase()}: ${doc[def.titleField]}`);
       res.status(201).json(doc);
     });
@@ -275,7 +448,54 @@ export function resourceRouter(
       if (!mongoose.isValidObjectId(req.params.id)) return void notFound(res);
       const before = await def.model.findById(req.params.id).lean<Record<string, unknown>>();
       if (!before) return void notFound(res);
-      const doc = await def.model.findByIdAndUpdate(req.params.id, parsed.data, {
+      const data: Record<string, any> = { ...parsed.data };
+      const unset: Record<string, 1> = {};
+      if (def.key === "wd-team-groups" && data.name) {
+        const dup = await C.TeamGroup.findOne({ name: data.name, _id: { $ne: req.params.id } })
+          .collation({ locale: "en", strength: 2 })
+          .lean();
+        if (dup)
+          return void res.status(409).json({ message: "A team group with this name already exists." });
+      }
+      if (def.key === "wd-team-roles") {
+        const targetGroup = data.group ?? before.group;
+        const targetTitle = data.title ?? before.title;
+        if (data.group && !(await C.TeamGroup.exists({ _id: data.group }))) {
+          return void res.status(400).json({
+            message: "Please check the form fields (group: Referenced team group does not exist.)",
+            errors: { group: "Referenced team group does not exist." },
+          });
+        }
+        const dup = await C.TeamRole.findOne({
+          group: targetGroup,
+          title: targetTitle,
+          _id: { $ne: req.params.id },
+        })
+          .collation({ locale: "en", strength: 2 })
+          .lean();
+        if (dup)
+          return void res
+            .status(409)
+            .json({ message: "A team role with this title already exists in this group." });
+      }
+      if (def.key === "wd-team") {
+        if (data.roleId) {
+          const roleDoc = await C.TeamRole.findById(data.roleId).lean<{ _id: any; title: string }>();
+          if (!roleDoc) {
+            return void res.status(400).json({
+              message: "Please check the form fields (roleId: Referenced team role does not exist.)",
+              errors: { roleId: "Referenced team role does not exist." },
+            });
+          }
+          if (data.role === undefined) data.role = roleDoc.title;
+        }
+        if (data.order === null) {
+          delete data.order;
+          unset.order = 1;
+        }
+      }
+      const updateOp = Object.keys(unset).length ? { $set: data, $unset: unset } : data;
+      const doc = await def.model.findByIdAndUpdate(req.params.id, updateOp, {
         returnDocument: "after",
         runValidators: true,
       });
@@ -295,6 +515,16 @@ export function resourceRouter(
 
   router.delete("/:id", admin, async (req, res) => {
     if (!mongoose.isValidObjectId(req.params.id)) return void notFound(res);
+    if (def.key === "wd-team-groups" && (await C.TeamRole.exists({ group: req.params.id }))) {
+      return void res.status(409).json({
+        message: "Cannot delete a group that has roles. Delete or reassign its roles first.",
+      });
+    }
+    if (def.key === "wd-team-roles" && (await C.WDTeamMember.exists({ roleId: req.params.id }))) {
+      return void res.status(409).json({
+        message: "Cannot delete a role that is assigned to team members. Reassign those members first.",
+      });
+    }
     const doc = await def.model.findByIdAndDelete(req.params.id);
     if (!doc) return void notFound(res);
     await releaseFiles(textValues(doc.toObject()), deps.media);

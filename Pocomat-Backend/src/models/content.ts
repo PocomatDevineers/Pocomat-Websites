@@ -89,17 +89,49 @@ export const WDDownload = model("WebDevineersDownload", downloadSchema());
 // New: the Abroad Study website has a downloads page, but the old API had no model for it.
 export const AbroadDownload = model("AbroadDownload", downloadSchema());
 
+const teamGroupSchema = new Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    order: { type: Number, default: 0 },
+    layout: { type: String, enum: ["spotlight", "grid"], default: "grid" },
+    visible: { type: Boolean, default: true },
+  },
+  { timestamps: true },
+);
+teamGroupSchema.index({ name: 1 }, { unique: true, collation: { locale: "en", strength: 2 } });
+export const TeamGroup = model("WebDevineersTeamGroup", teamGroupSchema);
+
+const teamRoleSchema = new Schema(
+  {
+    title: { type: String, required: true, trim: true },
+    group: { type: Schema.Types.ObjectId, ref: "WebDevineersTeamGroup", required: true },
+    rank: { type: Number, default: 0 },
+  },
+  { timestamps: true },
+);
+teamRoleSchema.index({ group: 1, title: 1 }, { unique: true, collation: { locale: "en", strength: 2 } });
+export const TeamRole = model("WebDevineersTeamRole", teamRoleSchema);
+
 export const WDTeamMember = model(
   "WebDevineersTeamMember",
   new Schema(
     {
       name: { type: String, required: true },
-      role: { type: String, required: true },
+      role: { type: String, default: "" },
+      roleId: { type: Schema.Types.ObjectId, ref: "WebDevineersTeamRole" },
+      tier: { type: String, default: "" },
       specialization: { type: String, default: "" },
+      experience: { type: String, default: "" },
+      bio: { type: String, default: "" },
+      skills: { type: [String], default: [] },
       image: { type: String, default: "" },
       instagram: { type: String, default: "" },
       linkedin: { type: String, default: "" },
-      order: { type: Number, default: 0 },
+      github: { type: String, default: "" },
+      website: { type: String, default: "" },
+      email: { type: String, default: "" },
+      order: { type: Number },
+      featured: { type: Boolean, default: false },
       status,
     },
     { timestamps: true },

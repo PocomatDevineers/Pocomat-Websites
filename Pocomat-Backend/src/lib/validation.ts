@@ -182,6 +182,10 @@ export const certificateCode = z
 
 // ---------- Admin content ----------
 const order = z.number().int().min(-10000).max(10000);
+const objectId = z
+  .string()
+  .trim()
+  .regex(/^[a-f\d]{24}$/i, "Select a valid item.");
 export const content = {
   course: z
     .object({
@@ -238,15 +242,39 @@ export const content = {
       status: status.optional(),
     })
     .strict(),
+  teamGroup: z
+    .object({
+      name: text(1, 100),
+      order: order.optional(),
+      layout: z.enum(["spotlight", "grid"]).optional(),
+      visible: z.boolean().optional(),
+    })
+    .strict(),
+  teamRole: z
+    .object({
+      title: text(1, 120),
+      group: objectId,
+      rank: order.optional(),
+    })
+    .strict(),
   team: z
     .object({
       name: text(1),
-      role: text(1),
+      roleId: objectId,
+      role: optionalText(),
+      tier: optionalText(100),
       specialization: optionalText(),
+      experience: optionalText(100),
+      bio: optionalText(1500),
+      skills: z.array(text(1, 50)).max(25).optional(),
       image: url.optional(),
       instagram: url.optional(),
       linkedin: url.optional(),
-      order: order.optional(),
+      github: url.optional(),
+      website: url.optional(),
+      email: email.or(z.literal("")).optional(),
+      order: order.nullable().optional(),
+      featured: z.boolean().optional(),
       status: status.optional(),
     })
     .strict(),

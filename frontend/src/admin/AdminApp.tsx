@@ -13,6 +13,8 @@ import {
   Newspaper,
   Download,
   Users,
+  Layers,
+  Tag,
   PanelsTopLeft,
   MessageSquare,
   GraduationCap,
@@ -67,6 +69,8 @@ type Act = (method: string, url: string, data?: unknown) => Promise<boolean>;
 const kindIcons: Record<string, typeof Inbox> = {
   courses: BookOpen,
   services: Briefcase,
+  "team-groups": Layers,
+  "team-roles": Tag,
   team: Users,
   portfolio: PanelsTopLeft,
   news: Newspaper,

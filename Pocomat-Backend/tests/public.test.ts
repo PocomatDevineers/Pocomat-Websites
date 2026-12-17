@@ -152,25 +152,33 @@ test("form submissions and private lists cannot be read without signing in", asy
   }
 });
 
-test("public lists show only published content, in the old API's order", async () => {
-  const { WDTeamMember, CANews } = await import("../src/models/content.js");
+test("public lists show only published content, in hierarchy/API order", async () => {
+  const { TeamGroup, TeamRole, WDTeamMember, CANews } = await import("../src/models/content.js");
+  const grp = await TeamGroup.create({ name: "Developer", order: 1, layout: "grid", visible: true });
+  const role = await TeamRole.create({ title: "Dev", group: grp._id, rank: 1 });
   await WDTeamMember.create([
-    { name: "Second", role: "Dev", order: 2 },
-    { name: "First", role: "Lead", order: 1 },
-    { name: "Hidden", role: "Draft", order: 0, status: "draft" },
+    { name: "Second", role: "Dev", roleId: role._id, order: 2 },
+    { name: "First", role: "Lead", roleId: role._id, order: 1 },
+    { name: "Hidden", role: "Draft", roleId: role._id, order: 0, status: "draft" },
   ]);
   // Old documents written by the previous API have no status field at all.
   await CANews.collection.insertOne({ title: "Old notice", description: "From the old API", date: new Date("2025-01-01") });
   await CANews.create({ title: "New notice", description: "Latest", date: new Date("2026-01-01") });
   await CANews.create({ title: "Archived", description: "x", status: "archived" });
   const team = await call("GET", "/api/wd-team");
-  assert.deepEqual(team.data.map((m: any) => m.name), ["First", "Second"]);
+  assert.equal(team.data.groups.length, 1);
+  assert.deepEqual(
+    team.data.groups[0].members.map((m: any) => m.name),
+    ["First", "Second"],
+  );
   const news = await call("GET", "/api/ca-news");
   assert.deepEqual(news.data.map((n: any) => n.title), ["New notice", "Old notice"]);
   const draft = await WDTeamMember.findOne({ name: "Hidden" });
   assert.equal((await call("GET", "/api/wd-team/" + draft!._id)).status, 404);
   assert.equal((await call("GET", "/api/wd-team/not-an-id")).status, 404);
   assert.equal((await call("GET", "/api/wd-team?all=true")).status, 401, "drafts need an admin");
+  assert.equal((await call("GET", "/api/wd-team-groups")).status, 401);
+  assert.equal((await call("GET", "/api/wd-team-roles")).status, 401);
 });
 
 test("certificate verification: verified, revoked, unknown and invalid codes", async () => {

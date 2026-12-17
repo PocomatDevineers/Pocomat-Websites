@@ -1,0 +1,188 @@
+export interface Member {
+  _id?: string;
+  name: string;
+  role: string;
+  roleId?: string;
+  roleRank?: number;
+  specialization?: string;
+  experience?: string;
+  bio?: string;
+  skills?: string[];
+  image?: string;
+  linkedin?: string;
+  instagram?: string;
+  github?: string;
+  website?: string;
+  email?: string;
+  order?: number;
+  featured?: boolean;
+}
+
+export interface TeamGroupData {
+  _id: string;
+  name: string;
+  order: number;
+  layout: "spotlight" | "grid";
+  members: Member[];
+}
+
+export type TeamFetchState =
+  | { status: "loading"; groups: null }
+  | { status: "loaded"; groups: TeamGroupData[] }
+  | { status: "error"; groups: null };
+
+export interface TeamViewState {
+  loading: boolean;
+  fromAdmin: boolean;
+  empty: boolean;
+  groups: TeamGroupData[];
+}
+
+// Built-in fallback groups shown only when fetching /api/wd-team fails.
+export const ORIGINAL_GROUPS: TeamGroupData[] = [
+  {
+    _id: "fallback-leadership",
+    name: "Leadership",
+    order: 1,
+    layout: "spotlight",
+    members: [
+      {
+        name: "Ashim Shrestha",
+        role: "Branch Chief",
+        specialization: "Leadership",
+        image: "/assets/reference/7e491f3f3c085a.jpg",
+        featured: true,
+      },
+    ],
+  },
+  {
+    _id: "fallback-senior",
+    name: "Senior & Leads",
+    order: 2,
+    layout: "grid",
+    members: [
+      {
+        name: "Manu",
+        role: "Designer | Office Work Manager | Content Creator | Marketing Operator",
+        specialization: "UI/UX",
+        image: "/assets/reference/5987904a8001e7.jpg",
+        featured: true,
+      },
+      {
+        name: "Manju Chhetri",
+        role: "Designer | Office Work Manager",
+        specialization: "UI/UX",
+        image: "/assets/reference/6bd4bbc77d54f8.jpg",
+      },
+      {
+        name: "Manisha Shrestha",
+        role: "Designer | Social Media Handler | Office Work Manager | Content Creator",
+        specialization: "UI/UX",
+        image: "/assets/reference/e12ef3624b3130.jpg",
+      },
+    ],
+  },
+  {
+    _id: "fallback-developer",
+    name: "Developer",
+    order: 3,
+    layout: "grid",
+    members: [
+      {
+        name: "Beeju Bk",
+        role: "Developer",
+        specialization: "MERN Stack Development",
+        image: "/assets/reference/f0573386bdbdc6.jpg",
+        featured: true,
+      },
+      {
+        name: "Pujan Subedi",
+        role: "Developer",
+        specialization: "MERN Stack Development",
+        image: "/assets/reference/88eea549033e05.jpg",
+      },
+    ],
+  },
+  {
+    _id: "fallback-design",
+    name: "Design & Creative",
+    order: 4,
+    layout: "grid",
+    members: [
+      {
+        name: "Chadani Singh",
+        role: "Designer | SEO Person",
+        specialization: "Designing",
+        image: "/assets/reference/55aef3c7f253ad.jpg",
+      },
+      {
+        name: "Rakshit",
+        role: "Designer | Social Media Handler | Marketing Operator",
+        specialization: "",
+        image: "/assets/reference/e1833b39633f36.jpg",
+      },
+      {
+        name: "Danu Chhetri",
+        role: "Designer , Content Creator",
+        specialization: "UI/UX",
+        image: "/assets/reference/f2d6ae11f2dca9.jpg",
+      },
+      {
+        name: "Ayush Rana Magar",
+        role: "Social Media Handler | Content Creator | Editor",
+        specialization: "Editing",
+        image: "/assets/reference/dc492d7d2a446e.jpg",
+      },
+    ],
+  },
+  {
+    _id: "fallback-seo",
+    name: "SEO & Marketing",
+    order: 5,
+    layout: "grid",
+    members: [
+      {
+        name: "Samana Pariyar",
+        role: "SEO Person",
+        specialization: "SEO Optimization",
+        image: "/assets/reference/c38adc2eb69d04.jpg",
+      },
+      {
+        name: "Yosoda Magar",
+        role: "SEO Person",
+        specialization: "SEO Optimization",
+        image: "/assets/reference/c6cf04529a7ff1.jpg",
+      },
+    ],
+  },
+];
+
+export async function fetchTeamGroups(
+  apiBase: string,
+  fetchFn: typeof fetch = fetch,
+): Promise<TeamFetchState> {
+  try {
+    const response = await fetchFn(apiBase + "/wd-team", { credentials: "omit" });
+    if (!response.ok) return { status: "error", groups: null };
+    const payload = (await response.json()) as { groups?: unknown };
+    if (!payload || !Array.isArray(payload.groups)) return { status: "error", groups: null };
+    return { status: "loaded", groups: payload.groups as TeamGroupData[] };
+  } catch {
+    return { status: "error", groups: null };
+  }
+}
+
+export function resolveTeamViewState(state: TeamFetchState): TeamViewState {
+  if (state.status === "loading") {
+    return { loading: true, fromAdmin: false, empty: false, groups: [] };
+  }
+  if (state.status === "error") {
+    return { loading: false, fromAdmin: false, empty: false, groups: ORIGINAL_GROUPS };
+  }
+  return {
+    loading: false,
+    fromAdmin: true,
+    empty: state.groups.length === 0,
+    groups: state.groups,
+  };
+}

@@ -222,7 +222,6 @@ export const COLLECTION_ENDPOINTS: Record<string, string> = {
   "devineers:news": "/wd-news",
   "devineers:downloads": "/wd-downloads",
   "devineers:testimonials": "/wd-testimonials",
-  "devineers:team": "/wd-team",
   "devineers:portfolio": "/wd-portfolio",
   "devineers:services": "/wd-services",
   "devineers:courses": "/wd-courses",
@@ -238,16 +237,6 @@ export function toItem(kind: string, d: Doc): ContentItem {
       return { id, title: d.title, description: [d.description, d.content].filter(Boolean).join("\n\n"), image: d.image, category: d.tag, date: day(d.date) };
     case "downloads":
       return { id, title: d.name, description: d.description, image: d.image, url: d.link, urlLabel: "Download file" };
-    case "team":
-      return {
-        id,
-        title: d.name,
-        subtitle: d.role,
-        description: d.specialization,
-        image: d.image,
-        url: d.linkedin || d.instagram || undefined,
-        urlLabel: d.linkedin ? "LinkedIn" : "Instagram",
-      };
     case "portfolio":
       return {
         id,
@@ -346,7 +335,6 @@ export function ManagedCollection({
   const headings: Record<string, string> = {
     news: "News & Notices",
     downloads: "Software Downloads",
-    team: "Meet Our Team",
     portfolio: "Our Portfolio",
     testimonials: "Success Stories",
     courses: "Our Courses",

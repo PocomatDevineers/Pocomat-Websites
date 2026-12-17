@@ -14,6 +14,7 @@ import * as C from "../models/content.js";
 import { Admin, CACertificate } from "../models/people.js";
 import * as R from "../models/requests.js";
 import { CODE, type Section } from "../sections.js";
+import { migrateTeam } from "./migrate-team.js";
 
 type Json = Record<string, any>;
 const read = (file: string) => (existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as Json) : null);
@@ -93,6 +94,9 @@ export async function importLegacy(folder: string) {
         await model.create(doc);
         add(key);
       }
+    }
+    if (report["devineers:team"]) {
+      await migrateTeam();
     }
   }
 

@@ -36,7 +36,7 @@ export default function TeamPage() {
               }
             </p>
           </div>
-          <TeamGrid />
+          <TeamGrid hierarchical />
         </div>
       </section>
     </>

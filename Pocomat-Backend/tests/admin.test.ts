@@ -130,7 +130,6 @@ const content: [string, "academy" | "study" | "devineers", Record<string, unknow
   ["/api/ca-downloads", "academy", { name: "Typing tutor", link: "https://example.com/t.zip" }, { description: "Windows" }, "description"],
   ["/api/wd-downloads", "devineers", { name: "Brochure", link: "/uploads/b.pdf" }, { description: "PDF" }, "description"],
   ["/api/abroad-downloads", "study", { name: "Checklist", link: "https://example.com/c.pdf" }, { description: "Visa" }, "description"],
-  ["/api/wd-team", "devineers", { name: "Ashim", role: "Branch Chief", order: 1 }, { linkedin: "https://linkedin.com/in/a" }, "linkedin"],
   ["/api/wd-services", "devineers", { title: "Logo design", icon: "FiPenTool", order: 2 }, { description: "Brand marks" }, "description"],
   ["/api/wd-portfolio", "devineers", { title: "Pocomat", category: "website", tech: ["React"] }, { featured: true }, "featured"],
   ["/api/ca-students", "academy", { name: "Gita", program: "Diploma" }, { verified: true }, "verified"],
@@ -158,6 +157,24 @@ test("every content type: create, list (with drafts for admins), update, delete"
     assert.equal(removed.status, 200, url);
     assert.equal((await admin.call("DELETE", `${url}/${id}`)).status, 404, url);
   }
+  // Team hierarchy CRUD: TeamGroup -> TeamRole -> WDTeamMember (with ?all=true).
+  const wd = sessions.devineers;
+  const grp = await wd.call("POST", "/api/wd-team-groups", { name: "Leadership", order: 1, layout: "spotlight" });
+  assert.equal(grp.status, 201, JSON.stringify(grp.data));
+  const grpUpd = await wd.call("PUT", `/api/wd-team-groups/${grp.data._id}`, { visible: true });
+  assert.equal(grpUpd.status, 200);
+  const role = await wd.call("POST", "/api/wd-team-roles", { title: "Branch Chief", group: grp.data._id, rank: 1 });
+  assert.equal(role.status, 201, JSON.stringify(role.data));
+  const member = await wd.call("POST", "/api/wd-team", { name: "Ashim", roleId: role.data._id, order: 1 });
+  assert.equal(member.status, 201, JSON.stringify(member.data));
+  const memberUpd = await wd.call("PUT", `/api/wd-team/${member.data._id}`, { linkedin: "https://linkedin.com/in/a" });
+  assert.equal(memberUpd.status, 200);
+  assert.equal(memberUpd.data.linkedin, "https://linkedin.com/in/a");
+  assert.equal((await wd.call("GET", "/api/wd-team?all=true")).data.length, 1);
+  assert.equal((await wd.call("DELETE", `/api/wd-team/${member.data._id}`)).status, 200);
+  assert.equal((await wd.call("DELETE", `/api/wd-team-roles/${role.data._id}`)).status, 200);
+  assert.equal((await wd.call("DELETE", `/api/wd-team-groups/${grp.data._id}`)).status, 200);
+
   // The certificate code was saved in capitals.
   const { CACertificate } = await import("../src/models/people.js");
   assert.equal(await CACertificate.countDocuments(), 0);

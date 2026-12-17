@@ -1,7 +1,7 @@
 "use client";
 // One editor for every data type (courses, news, team, certificates, ...).
 // Left: the saved items. Right: the form, built from the field list in resources.ts.
-// It talks to the old API endpoints, e.g. GET/POST /api/ca-courses,
+// It talks to the API endpoints, e.g. GET/POST /api/ca-courses,
 // PUT/DELETE /api/ca-courses/:id.
 import { useEffect, useState } from "react";
 import { Plus, Save, Search, Trash2 } from "lucide-react";
@@ -18,7 +18,7 @@ export function toForm(fields: FieldDef[], doc: Doc = {}): FormValues {
   return Object.fromEntries(
     fields.map((f) => {
       const v = doc[f.key];
-      if (f.type === "boolean") return [f.key, !!v];
+      if (f.type === "boolean") return [f.key, v === undefined ? !!f.defaultValue : !!v];
       if (f.type === "list") return [f.key, (v || []).join("\n")];
       if (f.type === "curriculum")
         return [
@@ -29,21 +29,29 @@ export function toForm(fields: FieldDef[], doc: Doc = {}): FormValues {
         ];
       if (f.type === "date") return [f.key, v ? String(v).slice(0, 10) : ""];
       if (f.type === "select") return [f.key, v ?? f.options![0]];
+      if (f.type === "relation")
+        return [
+          f.key,
+          v && typeof v === "object" && "_id" in v ? String(v._id) : v ? String(v) : "",
+        ];
       return [f.key, v === undefined || v === null ? "" : String(v)];
     }),
   );
 }
 
-// Form values -> what the API expects. Empty dates and numbers are left out.
-export function toPayload(fields: FieldDef[], values: FormValues): Doc {
+// Form values -> what the API expects. Empty dates and numbers are left out (or nulled when nullable).
+export function toPayload(fields: FieldDef[], values: FormValues, includeNulls = false): Doc {
   const body: Doc = {};
   for (const f of fields) {
     const v = values[f.key];
     if (f.type === "boolean") body[f.key] = !!v;
     else if (f.type === "number") {
       if (String(v).trim() !== "") body[f.key] = Number(v);
+      else if (f.nullable && includeNulls) body[f.key] = null;
     } else if (f.type === "date") {
       if (v) body[f.key] = v;
+    } else if (f.type === "relation") {
+      if (String(v).trim() !== "") body[f.key] = String(v).trim();
     } else if (f.type === "list")
       body[f.key] = String(v)
         .split("\n")
@@ -76,6 +84,7 @@ export function ResourceEditor({
 }) {
   const endpoint = endpointFor(section, kind);
   const [items, setItems] = useState<Doc[] | null>(null),
+    [relations, setRelations] = useState<Record<string, Doc[]>>({}),
     [editing, setEditing] = useState<string | null>(null),
     [values, setValues] = useState<FormValues>(() => toForm(kind.fields)),
     [query, setQuery] = useState(""),
@@ -84,10 +93,21 @@ export function ResourceEditor({
     [busy, setBusy] = useState(false);
 
   async function load() {
-    const response = await dataApi.get(endpoint, {
-      params: kind.publishable ? { all: "true" } : undefined,
-    });
+    const relationFields = kind.fields.filter((f) => f.type === "relation" && f.relation);
+    const [response, ...relResponses] = await Promise.all([
+      dataApi.get(endpoint, {
+        params: kind.publishable ? { all: "true" } : undefined,
+      }),
+      ...relationFields.map((f) => dataApi.get(f.relation!.endpoint)),
+    ]);
     setItems(response.data);
+    if (relationFields.length) {
+      setRelations(
+        Object.fromEntries(relationFields.map((f, i) => [f.key, relResponses[i].data || []])),
+      );
+    } else {
+      setRelations({});
+    }
     return response.data as Doc[];
   }
   useEffect(() => {
@@ -106,7 +126,7 @@ export function ResourceEditor({
     setError("");
     setNotice("");
     try {
-      const body = toPayload(kind.fields, values);
+      const body = toPayload(kind.fields, values, !!editing);
       const response = editing
         ? await dataApi.put(`${endpoint}/${editing}`, body)
         : await dataApi.post(endpoint, body);
@@ -163,7 +183,9 @@ export function ResourceEditor({
         <p className="pc-muted">
           {kind.publishable
             ? "Published items appear on the website. While nothing is published, the original page section is shown."
-            : "Only admins can see these records."}
+            : kind.tab.startsWith("team-")
+              ? "Manage team hierarchy groups and roles shown on the website."
+              : "Only admins can see these records."}
         </p>
         <button className="pc-primary" onClick={() => select(null)}>
           <Plus size={16} />
@@ -199,6 +221,7 @@ export function ResourceEditor({
           {rows.map((doc) => {
             const picture = doc.image || doc.imageUrl || doc.photoUrl;
             const state = doc.status || (doc.verified === false ? "unverified" : "");
+            const missingRole = kind.tab === "team" && !doc.roleInfo;
             return (
               <button
                 key={doc._id}
@@ -210,6 +233,7 @@ export function ResourceEditor({
                   <strong>{doc[kind.titleField]}</strong>
                   <small>{kind.subtitle(doc)}</small>
                 </span>
+                {missingRole && <em className="pc-badge unverified">No role</em>}
                 {state && <em className={"pc-badge " + state}>{state}</em>}
               </button>
             );
@@ -239,7 +263,14 @@ export function ResourceEditor({
           <fieldset disabled={busy} className="pc-admin-fieldset">
             <h2>{editing ? `Edit ${kind.singular}` : `New ${kind.singular}`}</h2>
             {kind.fields.map((f) => (
-              <FieldInput key={f.key} field={f} value={values[f.key]} set={set} upload={upload} />
+              <FieldInput
+                key={f.key}
+                field={f}
+                value={values[f.key]}
+                optionsDocs={relations[f.key]}
+                set={set}
+                upload={upload}
+              />
             ))}
             <div className="pc-form-actions">
               <button className="pc-primary">
@@ -263,15 +294,39 @@ export function ResourceEditor({
 function FieldInput({
   field: f,
   value,
+  optionsDocs,
   set,
   upload,
 }: {
   field: FieldDef;
   value: string | boolean;
+  optionsDocs?: Doc[];
   set: (key: string, value: string | boolean) => void;
   upload: Upload;
 }) {
   const label = f.label + (f.required ? " *" : "");
+  if (f.type === "relation" && f.relation) {
+    const list = optionsDocs || [];
+    return (
+      <label>
+        {label}
+        <select
+          required={f.required}
+          value={String(value)}
+          onChange={(e) => set(f.key, e.target.value)}
+        >
+          <option value="">
+            {list.length ? `Select ${f.label.toLowerCase()}…` : f.relation.emptyText || "None available"}
+          </option>
+          {list.map((doc) => (
+            <option key={doc._id} value={String(doc._id)}>
+              {f.relation!.label(doc)}
+            </option>
+          ))}
+        </select>
+      </label>
+    );
+  }
   if (f.type === "image" || f.type === "file")
     return (
       <MediaField

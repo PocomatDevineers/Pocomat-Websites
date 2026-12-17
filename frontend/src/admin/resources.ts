@@ -14,7 +14,8 @@ export type FieldType =
   | "list"
   | "curriculum"
   | "boolean"
-  | "select";
+  | "select"
+  | "relation";
 export interface FieldDef {
   key: string;
   label: string;
@@ -24,6 +25,13 @@ export interface FieldDef {
   placeholder?: string;
   // Image shown in a round frame on the website (team photos).
   round?: boolean;
+  defaultValue?: string | boolean;
+  nullable?: boolean;
+  relation?: {
+    endpoint: string;
+    label: (doc: Record<string, any>) => string;
+    emptyText?: string;
+  };
 }
 export interface ResourceKind {
   tab: string;
@@ -94,22 +102,98 @@ export const KINDS: ResourceKind[] = [
     ],
   },
   {
+    tab: "team-groups",
+    label: "Team groups",
+    singular: "team group",
+    sections: ["devineers"],
+    titleField: "name",
+    subtitle: (d) =>
+      [d.layout === "spotlight" ? "Spotlight" : "Grid", `Order ${d.order ?? 0}`, d.visible === false ? "Hidden" : "Visible"]
+        .filter(Boolean)
+        .join(" · "),
+    publishable: false,
+    fields: [
+      { key: "name", label: "Group name", type: "text", required: true, placeholder: "Leadership" },
+      { key: "order", label: "Order (smaller shows first)", type: "number", placeholder: "1" },
+      { key: "layout", label: "Card layout", type: "select", options: ["grid", "spotlight"] },
+      { key: "visible", label: "Visible on website", type: "boolean", defaultValue: true },
+    ],
+  },
+  {
+    tab: "team-roles",
+    label: "Team roles",
+    singular: "team role",
+    sections: ["devineers"],
+    titleField: "title",
+    subtitle: (d) =>
+      [d.groupInfo?.name, d.rank !== undefined ? `Rank ${d.rank}` : ""]
+        .filter(Boolean)
+        .join(" · "),
+    publishable: false,
+    fields: [
+      { key: "title", label: "Role title", type: "text", required: true, placeholder: "Senior Developer" },
+      {
+        key: "group",
+        label: "Group",
+        type: "relation",
+        required: true,
+        relation: {
+          endpoint: "/wd-team-groups",
+          label: (g) => g.name,
+          emptyText: "Create a team group first",
+        },
+      },
+      { key: "rank", label: "Rank within group (smaller shows first)", type: "number", placeholder: "1" },
+    ],
+  },
+  {
     tab: "team",
     label: "Team",
     singular: "team member",
     sections: ["devineers"],
     titleField: "name",
-    subtitle: (d) => d.role || "",
+    subtitle: (d) =>
+      [
+        d.roleInfo ? d.roleInfo.title : "No role",
+        d.roleInfo?.groupName,
+        d.featured ? "Featured" : "",
+        d.specialization,
+      ]
+        .filter(Boolean)
+        .join(" · "),
     publishable: true,
     copyOriginal: "Copy current website team",
     fields: [
       { key: "name", label: "Name", type: "text", required: true },
-      { key: "role", label: "Role", type: "text", required: true },
-      { key: "specialization", label: "Specialization", type: "text" },
+      {
+        key: "roleId",
+        label: "Role",
+        type: "relation",
+        required: true,
+        relation: {
+          endpoint: "/wd-team-roles",
+          label: (r) => (r.groupInfo?.name ? `${r.title} (${r.groupInfo.name})` : r.title),
+          emptyText: "Create a team role first",
+        },
+      },
+      { key: "specialization", label: "Specialization", type: "text", placeholder: "MERN Stack Development" },
+      { key: "experience", label: "Experience", type: "text", placeholder: "3+ Years" },
+      { key: "bio", label: "Bio / About", type: "textarea", placeholder: "Short background or highlights about this team member" },
+      { key: "skills", label: "Skills (one per line)", type: "list", placeholder: "React\nNode.js\nUI/UX" },
       { ...image, label: "Photo", round: true },
-      { key: "linkedin", label: "LinkedIn link", type: "url" },
-      { key: "instagram", label: "Instagram link", type: "url" },
-      { key: "order", label: "Order (smaller shows first)", type: "number" },
+      { key: "linkedin", label: "LinkedIn link", type: "url", placeholder: "https://linkedin.com/in/..." },
+      { key: "instagram", label: "Instagram link", type: "url", placeholder: "https://instagram.com/..." },
+      { key: "github", label: "GitHub link", type: "url", placeholder: "https://github.com/..." },
+      { key: "website", label: "Portfolio / Website link", type: "url", placeholder: "https://..." },
+      { key: "email", label: "Email address", type: "text", placeholder: "name@pocomat.com" },
+      {
+        key: "order",
+        label: "Manual order override (optional, smaller shows first)",
+        type: "number",
+        nullable: true,
+        placeholder: "Leave blank to sort by role rank",
+      },
+      { key: "featured", label: "Featured on home page", type: "boolean", defaultValue: false },
       status,
     ],
   },

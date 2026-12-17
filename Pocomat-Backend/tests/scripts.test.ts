@@ -69,8 +69,12 @@ test("import:legacy brings old JSON data into MongoDB, and running it twice adds
     assert.deepEqual([...(await Admin.findOne({ email: "ca@pocomat.test" }))!.sections], ["ca"]);
     const cert = await CACertificate.findOne({ certificateCode: "PCA-7" });
     assert.equal(cert!.status, "Revoked");
-    const { WDTeamMember, CANews } = await import("../src/models/content.js");
-    assert.equal((await WDTeamMember.findOne())!.role, "Branch Chief");
+    const { WDTeamMember, CANews, TeamRole } = await import("../src/models/content.js");
+    const importedMember = (await WDTeamMember.findOne())!;
+    assert.equal(importedMember.role, "Branch Chief");
+    assert.ok(importedMember.roleId, "import:legacy assigns roleId to imported team members");
+    const assignedRole = await TeamRole.findById(importedMember.roleId);
+    assert.equal(assignedRole!.title, "Branch Chief");
     assert.equal((await CANews.findOne())!.status, "draft");
     const { CAEnrollment, WDQuote, AbroadApplication } = await import("../src/models/requests.js");
     const enrollment = await CAEnrollment.findOne();
@@ -80,6 +84,51 @@ test("import:legacy brings old JSON data into MongoDB, and running it twice adds
     assert.equal((await AbroadApplication.findOne())!.agreeToContact, true);
     const { CmsPage } = await import("../src/models/cms.js");
     assert.equal((await CmsPage.findOne({ path: page.path }))!.title, "Old title");
+  } finally {
+    await rm(folder, { recursive: true, force: true });
+  }
+});
+
+test("import:legacy assigns roles to new team members without overwriting existing roleId", async () => {
+  const folder = await mkdtemp(path.join(tmpdir(), "pocomat-legacy-roleid-"));
+  const { TeamGroup, TeamRole, WDTeamMember } = await import("../src/models/content.js");
+  const customGroup = await TeamGroup.create({ name: "Custom Group", order: 1, layout: "grid", visible: true });
+  await TeamGroup.create({ name: "Leadership", order: 2, layout: "spotlight", visible: true });
+  const customRole = await TeamRole.create({ title: "Custom Role", group: customGroup._id, rank: 1 });
+  const existing = await WDTeamMember.create({
+    name: "Existing Member",
+    role: "Developer",
+    roleId: customRole._id,
+    status: "published",
+  });
+
+  await writeFile(
+    path.join(folder, "content.json"),
+    JSON.stringify({
+      collections: {
+        "devineers:team": {
+          managed: true,
+          items: [
+            { id: "1", title: "Existing Member", description: "Developer", status: "published" },
+            { id: "2", title: "New Legacy Member", description: "CTO", status: "published" },
+          ],
+        },
+      },
+    }),
+  );
+
+  try {
+    const { importLegacy } = await import("../src/scripts/import-legacy.js");
+    const report = await importLegacy(folder);
+    assert.equal(report["devineers:team"], 1);
+
+    const refreshedExisting = await WDTeamMember.findById(existing._id).lean<any>();
+    assert.equal(String(refreshedExisting.roleId), String(customRole._id), "existing roleId must not be overwritten");
+
+    const imported = await WDTeamMember.findOne({ name: "New Legacy Member" }).lean<any>();
+    assert.ok(imported?.roleId, "newly imported member gets a roleId");
+    const newRole = await TeamRole.findById(imported.roleId).lean<any>();
+    assert.equal(newRole.title, "CTO");
   } finally {
     await rm(folder, { recursive: true, force: true });
   }
