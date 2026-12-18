@@ -6,6 +6,7 @@ import {
   findMemberByParam,
   getMemberParam,
   resolveTeamViewState,
+  teamCardVariant,
 } from "../src/website/content/teamState.ts";
 
 test("TeamGrid state: uses ORIGINAL_GROUPS only when request fails", async () => {
@@ -58,6 +59,12 @@ test("TeamGrid state: returns API groups when populated", async () => {
   assert.equal(okView.fromAdmin, true);
   assert.equal(okView.empty, false);
   assert.deepEqual(okView.groups, groups);
+});
+
+test("TeamCard variant: interns and web developers use the minimal card", () => {
+  assert.equal(teamCardVariant("Intern"), "minimal");
+  assert.equal(teamCardVariant("Web Developer"), "minimal");
+  assert.equal(teamCardVariant("Senior Developer"), "detailed");
 });
 
 test("employee profile lookup matches by _id, slug+suffix, and plain name slug", () => {

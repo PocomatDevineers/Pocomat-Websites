@@ -26,8 +26,10 @@ import {
   findMemberByParam,
   getMemberParam,
   resolveTeamViewState,
+  teamCardVariant,
   type MatchedMember,
   type Member,
+  type TeamCardVariant,
   type TeamFetchState,
   type TeamGroupData,
 } from "./teamState";
@@ -159,148 +161,161 @@ function cardKeyHandler(onOpen?: () => void) {
   };
 }
 
-// Keeps children 1..5 in the same order as the original design so page-editor
-// changes still find their place, while rendering rich details and links below.
+// Reusable team card with compact detailed and minimal variants.
 export function TeamCard({
   member,
+  variant,
   onOpenProfile,
 }: {
   member: Member;
+  variant: TeamCardVariant;
   onOpenProfile?: (member: Member) => void;
 }) {
   const [brokenUrl, setBrokenUrl] = useState("");
-  const [expanded, setExpanded] = useState(false);
-
   const skills = (member.skills || []).map((s) => s.trim()).filter(Boolean);
-  const visibleSkills = expanded ? skills : skills.slice(0, 4);
   const bio = member.bio?.trim() || "";
-  const hasLongBio = bio.length > 130;
   const links = memberLinks(member);
   const open = onOpenProfile ? () => onOpenProfile(member) : undefined;
+  const avatar = (
+    <div
+      className={
+        variant === "detailed"
+          ? "pc-team-avatar-ring h-16 w-16 overflow-hidden rounded-full bg-green-50 dark:bg-green-900/30"
+          : "pc-team-avatar-ring pc-team-avatar-minimal overflow-hidden rounded-full bg-green-50 dark:bg-green-900/30"
+      }
+    >
+      {member.image && brokenUrl !== member.image ? (
+        <img
+          alt={`${member.name} portrait`}
+          className="h-full w-full object-cover"
+          src={teamPhoto(member.image)}
+          onError={() => setBrokenUrl(member.image!)}
+        />
+      ) : (
+        <div
+          role="img"
+          aria-label={`${member.name} portrait`}
+          className="flex h-full w-full items-center justify-center text-sm font-medium text-green-700 dark:text-green-300"
+        >
+          {initials(member.name)}
+        </div>
+      )}
+    </div>
+  );
+  const socialLinks = links.map((link) => (
+    <a
+      key={link.key}
+      href={link.href}
+      aria-label={`${member.name} — ${link.label}`}
+      title={link.label}
+      {...(link.isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+      className="pc-team-icon-button flex shrink-0 items-center justify-center rounded-full border border-slate-200 text-slate-500 transition-colors duration-150 dark:border-slate-700 dark:text-slate-400"
+    >
+      {link.icon}
+    </a>
+  ));
+  const profileButton = open ? (
+    <button
+      type="button"
+      onClick={open}
+      className="pc-team-profile-control inline-flex items-center justify-center gap-1 text-xs font-medium text-green-700 transition-colors duration-150 dark:text-green-300"
+    >
+      View profile <ArrowRight size={13} aria-hidden="true" />
+    </button>
+  ) : null;
 
-  return (
-    <div className="group h-full">
-      <div
-        className={"pc-team-card" + (open ? " pc-team-clickable" : "")}
-        role={open ? "button" : undefined}
-        tabIndex={open ? 0 : undefined}
-        aria-label={open ? `View ${member.name}'s profile` : undefined}
-        onClick={open}
-        onKeyDown={cardKeyHandler(open)}
-      >
-        <div className="pc-team-banner">
-          <div aria-hidden="true" className="pc-team-banner-dots" />
-          {member.experience && (
-            <span className="pc-team-exp">
-              <Briefcase size={12} aria-hidden="true" />
-              {member.experience}
-            </span>
-          )}
-        </div>
-        <div className="pc-team-avatar-outer">
-          <div className="pc-team-avatar">
-            {member.image && brokenUrl !== member.image ? (
-              <img
-                alt={member.name + " portrait"}
-                className="pc-team-avatar-img"
-                src={teamPhoto(member.image)}
-                onError={() => setBrokenUrl(member.image!)}
-              />
-            ) : (
-              <div
-                role="img"
-                aria-label={member.name + " portrait"}
-                className="pc-team-avatar-fallback"
-              >
-                {initials(member.name)}
-              </div>
-            )}
-          </div>
-        </div>
-        <h3 className="pc-team-name">{member.name}</h3>
-        <div className="pc-team-role">
-          <span className="pc-team-role-dot"></span>
-          <p className="pc-team-role-text">{member.role}</p>
+  const cardBase =
+    "pc-team-card-new h-full flex flex-col rounded-xl border border-slate-200 bg-white p-4 text-center transition-all duration-150 dark:border-slate-700 dark:bg-slate-900";
+
+  if (variant === "minimal") {
+    return (
+      <article className={cardBase}>
+        <div className="flex justify-center">{avatar}</div>
+        <h3 className="pc-team-card-name mt-3 font-medium leading-5 text-slate-900 dark:text-slate-100">
+          {member.name}
+        </h3>
+        <div className="mt-1 flex items-center justify-center gap-2">
+          <span className="h-2 w-2 rounded-full bg-green-500" aria-hidden="true" />
+          <p className="pc-team-card-role font-medium uppercase tracking-wide text-green-700 dark:text-green-300">
+            {member.role}
+          </p>
         </div>
         {member.specialization && (
-          <div className="pc-team-spec">
-            <p className="pc-team-spec-text">{member.specialization}</p>
-          </div>
+          <span className="pc-team-card-chip mx-auto mt-2 w-fit rounded-full border border-green-200 bg-green-50 px-2 py-1 font-normal text-green-700 dark:border-green-800 dark:bg-green-900/30 dark:text-green-300">
+            {member.specialization}
+          </span>
         )}
-        {(bio || skills.length > 0) && (
-          <div className="pc-team-details">
-            {bio && (
-              <div>
-                <p className={expanded ? "pc-team-bio" : "pc-team-bio pc-team-bio-clamp"}>
-                  {bio}
-                </p>
-                {hasLongBio && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setExpanded((v) => !v);
-                    }}
-                    onKeyDown={(e) => e.stopPropagation()}
-                    className="pc-team-toggle"
-                  >
-                    {expanded ? "Show less" : "Read more"}
-                  </button>
-                )}
-              </div>
-            )}
-            {skills.length > 0 && (
-              <div className="pc-team-skills">
-                {visibleSkills.map((skill) => (
-                  <span key={skill} className="pc-team-skill">
-                    {skill}
-                  </span>
-                ))}
-                {!expanded && skills.length > 4 && (
-                  <button
-                    type="button"
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      setExpanded(true);
-                    }}
-                    onKeyDown={(e) => e.stopPropagation()}
-                    className="pc-team-skill-more"
-                  >
-                    +{skills.length - 4} more
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-        )}
-        <div className="pc-team-links-wrap">
-          {links.length > 0 && (
-            <div className="pc-team-links">
-              {links.map((link) => (
-                <a
-                  key={link.key}
-                  href={link.href}
-                  aria-label={`${member.name} — ${link.label}`}
-                  title={link.label}
-                  onClick={(e) => e.stopPropagation()}
-                  onKeyDown={(e) => e.stopPropagation()}
-                  {...(link.isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-                  className={`pc-team-link ${link.modifier}`}
-                >
-                  {link.icon}
-                  <span>{link.label}</span>
-                </a>
-              ))}
-            </div>
-          )}
+        <div className="mt-auto flex items-center justify-center gap-2 pt-4">
+          {socialLinks}
           {open && (
-            <span className="pc-team-profile-cue">
-              View profile <ArrowRight size={13} aria-hidden="true" />
+            <button
+              type="button"
+              onClick={open}
+              aria-label={`View ${member.name}'s profile`}
+              title="View profile"
+              className="pc-team-icon-button pc-team-profile-control flex shrink-0 items-center justify-center rounded-full border border-green-200 text-green-700 transition-colors duration-150 dark:border-green-800 dark:text-green-300"
+            >
+              <ArrowRight size={14} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </article>
+    );
+  }
+
+  return (
+    <article className={cardBase}>
+      <div className="pc-team-card-avatar-row relative flex items-start justify-center">
+        {member.experience && (
+          <span className="pc-team-card-chip absolute right-0 top-0 font-normal text-slate-400 dark:text-slate-500">
+            {member.experience}
+          </span>
+        )}
+        {avatar}
+      </div>
+      <h3 className="pc-team-card-name mt-3 font-medium leading-5 text-slate-900 dark:text-slate-100">
+        {member.name}
+      </h3>
+      <div className="mt-1 flex items-center justify-center gap-2">
+        <span className="h-2 w-2 rounded-full bg-green-500" aria-hidden="true" />
+        <p className="pc-team-card-role font-medium uppercase tracking-wide text-green-700 dark:text-green-300">
+          {member.role}
+        </p>
+      </div>
+      {member.specialization && (
+        <span className="pc-team-card-chip mx-auto mt-2 w-fit rounded-full border border-green-200 bg-green-50 px-2 py-1 font-normal text-green-700 dark:border-green-800 dark:bg-green-900/30 dark:text-green-300">
+          {member.specialization}
+        </span>
+      )}
+      {bio && (
+        <p className="pc-team-card-bio line-clamp-2 mt-3 text-left font-normal text-slate-500 dark:text-slate-400">
+          {bio}
+        </p>
+      )}
+      {skills.length > 0 && (
+        <div className="mt-3 flex flex-wrap justify-center gap-2">
+          {skills.slice(0, 3).map((skill) => (
+            <span
+              key={skill}
+              className="pc-team-card-chip rounded-full border border-slate-200 px-2 py-1 font-normal text-slate-600 dark:border-slate-700 dark:text-slate-300"
+            >
+              {skill}
+            </span>
+          ))}
+          {skills.length > 3 && (
+            <span className="pc-team-card-chip rounded-full border border-green-200 px-2 py-1 font-normal text-green-700 dark:border-green-800 dark:text-green-300">
+              +{skills.length - 3}
             </span>
           )}
         </div>
+      )}
+      <div className="mt-auto pt-4">
+        {links.length > 0 && (
+          <div className="flex items-center justify-center gap-2">{socialLinks}</div>
+        )}
+        {profileButton && <div className="mt-3 flex justify-center">{profileButton}</div>}
       </div>
-    </div>
+    </article>
   );
 }
 
@@ -759,12 +774,17 @@ export function TeamGrid({
   if (!hierarchical) {
     return (
       <div
-        className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8"
+        className="pc-team-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
         // Cards from the admin list are edited in the Team tab, not the page editor.
         data-managed={fromAdmin ? "team" : undefined}
       >
         {homeMembers.map((m, i) => (
-          <TeamCard key={m._id || i + m.name} member={m} onOpenProfile={openProfile} />
+          <TeamCard
+            key={m._id || i + m.name}
+            member={m}
+            variant={teamCardVariant(m.role)}
+            onOpenProfile={openProfile}
+          />
         ))}
       </div>
     );
@@ -934,11 +954,12 @@ export function TeamGrid({
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
+                <div className="pc-team-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {group.members.map((m, i) => (
                     <TeamCard
                       key={m._id || i + m.name}
                       member={m}
+                      variant={teamCardVariant(m.role)}
                       onOpenProfile={openProfile}
                     />
                   ))}

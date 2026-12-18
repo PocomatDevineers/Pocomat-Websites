@@ -2,6 +2,22 @@
 .pc-content-search{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin:-12px 0 22px}.pc-content-search input{flex:1 1 280px;max-width:520px;border:1px solid #cbd5e1;border-radius:12px;padding:12px 16px;font-size:14px;background:white;color:#0f172a}.pc-content-search input:focus{outline:2px solid #16a34a;outline-offset:1px;border-color:#16a34a}.pc-content-search span{font-size:13px;color:#64748b}.pc-content-empty button{color:#16a34a;font-weight:700;text-decoration:underline;cursor:pointer}
 .pc-team-card{position:relative;background:#ffffff;border:1px solid #e2e8f0;border-radius:24px;box-shadow:0 6px 24px -6px rgba(15,23,42,0.06),0 1px 3px rgba(15,23,42,0.04);overflow:hidden;text-align:center;padding:36px 24px 24px;display:flex;flex-direction:column;height:100%;transition:transform 320ms cubic-bezier(0.22,1,0.36,1),box-shadow 320ms ease,border-color 320ms ease}
 .pc-team-card:hover{transform:translateY(-6px);border-color:#bbf7d0;box-shadow:0 24px 48px -14px rgba(16,185,129,0.18),0 8px 20px -8px rgba(15,23,42,0.08)}
+.pc-team-card-new:hover{transform:translateY(-1px);border-color:#86efac;box-shadow:0 1px 3px rgba(15,23,42,.08)}
+.dark .pc-team-card-new:hover{border-color:#166534}
+.pc-team-card-name{font-size:15px;line-height:20px}
+.pc-team-card-role,.pc-team-card-chip{font-size:11px}
+.pc-team-card-bio{min-height:36px;font-size:12px;line-height:18px}
+.pc-team-card-avatar-row{min-height:64px}
+.pc-team-avatar-ring{box-shadow:0 0 0 2px #ffffff}
+.dark .pc-team-avatar-ring{box-shadow:0 0 0 2px #0f172a}
+.pc-team-avatar-minimal{width:72px;height:72px}
+.pc-team-icon-button{width:44px;height:44px}
+.pc-team-profile-control{min-height:44px}
+.pc-team-icon-button:hover,.pc-team-profile-control:hover{border-color:#86efac;background:#f0fdf4;color:#15803d}
+.dark .pc-team-icon-button:hover,.dark .pc-team-profile-control:hover{border-color:#166534;background:#052e16;color:#86efac}
+.pc-team-icon-button:focus-visible,.pc-team-profile-control:focus-visible{outline:2px solid #22c55e;outline-offset:2px}
+@media(min-width:640px){.pc-team-icon-button{width:28px;height:28px}.pc-team-profile-control{min-height:0}}
+@media(min-width:1280px){.pc-team-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pc-team-banner{position:absolute;top:0;left:0;width:100%;height:112px;background:radial-gradient(circle at 15% 20%,rgba(167,243,208,0.35),transparent 55%),radial-gradient(circle at 85% 15%,rgba(45,212,191,0.35),transparent 50%),linear-gradient(135deg,#065f46 0%,#059669 52%,#0d9488 100%);border-bottom:1px solid rgba(255,255,255,0.22);transition:filter 320ms ease}
 .pc-team-card:hover .pc-team-banner{filter:saturate(1.08)}
 .pc-team-banner-dots{position:absolute;inset:0;opacity:0.22;background-image:radial-gradient(circle,rgba(255,255,255,0.9) 1px,transparent 1px);background-size:16px 16px;pointer-events:none}
