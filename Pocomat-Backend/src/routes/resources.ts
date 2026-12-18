@@ -43,6 +43,9 @@ export interface ResourceDef {
 
 const newest = { createdAt: -1 } as const;
 const ordered = { order: 1, createdAt: -1 } as const;
+
+const manualOrder = (value: unknown): number | undefined =>
+  typeof value === "number" && value !== 0 ? value : undefined;
 export const resources: ResourceDef[] = [
   // ----- content -----
   { key: "ca-courses", label: "Course", section: "academy", model: C.CACourse, type: "content", schema: content.course, sort: newest, titleField: "title" },
@@ -220,8 +223,8 @@ export function resourceRouter(
             const ga = a.roleInfo?.groupOrder ?? Number.MAX_SAFE_INTEGER;
             const gb = b.roleInfo?.groupOrder ?? Number.MAX_SAFE_INTEGER;
             if (ga !== gb) return ga - gb;
-            const oa = typeof a.order === "number" ? a.order : Number.MAX_SAFE_INTEGER;
-            const ob = typeof b.order === "number" ? b.order : Number.MAX_SAFE_INTEGER;
+            const oa = manualOrder(a.order) ?? Number.MAX_SAFE_INTEGER;
+            const ob = manualOrder(b.order) ?? Number.MAX_SAFE_INTEGER;
             if (oa !== ob) return oa - ob;
             const ra = a.roleInfo?.rank ?? Number.MAX_SAFE_INTEGER;
             const rb = b.roleInfo?.rank ?? Number.MAX_SAFE_INTEGER;
@@ -255,8 +258,8 @@ export function resourceRouter(
               return r && String(r.group) === groupId;
             })
             .sort((a, b) => {
-              const oa = typeof a.order === "number" ? a.order : Number.POSITIVE_INFINITY;
-              const ob = typeof b.order === "number" ? b.order : Number.POSITIVE_INFINITY;
+              const oa = manualOrder(a.order) ?? Number.POSITIVE_INFINITY;
+              const ob = manualOrder(b.order) ?? Number.POSITIVE_INFINITY;
               if (oa !== ob) return oa - ob;
               const ra = roleMap.get(String(a.roleId))?.rank ?? 0;
               const rb = roleMap.get(String(b.roleId))?.rank ?? 0;

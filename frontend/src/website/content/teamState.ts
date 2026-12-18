@@ -186,3 +186,44 @@ export function resolveTeamViewState(state: TeamFetchState): TeamViewState {
     groups: state.groups,
   };
 }
+
+export function slugifyName(name: string): string {
+  return name
+    .toLowerCase()
+    .trim()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
+export function getMemberParam(member: Member): string {
+  const base = slugifyName(member.name) || "member";
+  if (member._id) return `${base}-${member._id.slice(-6)}`;
+  return base;
+}
+
+export interface MatchedMember {
+  member: Member;
+  group: TeamGroupData;
+  flatIndex: number;
+}
+
+export function findMemberByParam(
+  groups: TeamGroupData[],
+  param: string | null | undefined,
+): MatchedMember | null {
+  const raw = param?.trim();
+  if (!raw) return null;
+  const lower = raw.toLowerCase();
+  const flat: MatchedMember[] = [];
+  for (const group of groups) {
+    for (const member of group.members) {
+      flat.push({ member, group, flatIndex: flat.length });
+    }
+  }
+  return (
+    flat.find((entry) => entry.member._id && entry.member._id === raw) ||
+    flat.find((entry) => getMemberParam(entry.member).toLowerCase() === lower) ||
+    flat.find((entry) => slugifyName(entry.member.name) === lower) ||
+    null
+  );
+}

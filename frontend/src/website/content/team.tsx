@@ -1,13 +1,32 @@
 "use client";
-// Devineers team cards & hierarchy directory. Members and groups come from
-// GET /api/wd-team ({ groups: [...] }). ORIGINAL_GROUPS is used only if the request fails.
-import { useEffect, useMemo, useState, type ReactNode } from "react";
-import { Briefcase, Crown, Globe, LayoutGrid, List, Mail, Search } from "lucide-react";
+// Devineers team cards, hierarchy directory & employee profile view.
+// Members and groups come from GET /api/wd-team ({ groups: [...] }).
+// ORIGINAL_GROUPS is used only if the request fails.
+import { useEffect, useMemo, useState, type KeyboardEvent, type ReactNode } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Briefcase,
+  ChevronLeft,
+  ChevronRight,
+  Crown,
+  Globe,
+  LayoutGrid,
+  List,
+  Mail,
+  Search,
+  Sparkles,
+  Users,
+} from "lucide-react";
+import { useNavigate, useSearchParams } from "@/lib/router";
 import { API_BASE } from "../lib/apiClient/base";
 import {
   ORIGINAL_GROUPS,
   fetchTeamGroups,
+  findMemberByParam,
+  getMemberParam,
   resolveTeamViewState,
+  type MatchedMember,
   type Member,
   type TeamFetchState,
   type TeamGroupData,
@@ -15,12 +34,12 @@ import {
 
 export { ORIGINAL_GROUPS, resolveTeamViewState, type Member, type TeamGroupData };
 
-// Cloudinary photos are fetched as a 320x320 square cropped around the face,
-// in a small modern format, so any photo looks right in the round frame.
-export function teamPhoto(url: string) {
+// Cloudinary photos are fetched as a square cropped around the face,
+// in a small modern format, so any photo looks right in the frame.
+export function teamPhoto(url: string, size = 320) {
   return url.replace(
     /^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?!c_)/,
-    "$1c_fill,g_face,w_320,h_320,f_auto,q_auto/",
+    `$1c_fill,g_face,w_${size},h_${size},f_auto,q_auto/`,
   );
 }
 
@@ -130,9 +149,25 @@ function memberLinks(member: Member) {
   }).filter((item): item is SocialDef & { href: string } => item !== null);
 }
 
+function cardKeyHandler(onOpen?: () => void) {
+  if (!onOpen) return undefined;
+  return (e: KeyboardEvent<HTMLElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onOpen();
+    }
+  };
+}
+
 // Keeps children 1..5 in the same order as the original design so page-editor
 // changes still find their place, while rendering rich details and links below.
-export function TeamCard({ member }: { member: Member }) {
+export function TeamCard({
+  member,
+  onOpenProfile,
+}: {
+  member: Member;
+  onOpenProfile?: (member: Member) => void;
+}) {
   const [brokenUrl, setBrokenUrl] = useState("");
   const [expanded, setExpanded] = useState(false);
 
@@ -141,10 +176,18 @@ export function TeamCard({ member }: { member: Member }) {
   const bio = member.bio?.trim() || "";
   const hasLongBio = bio.length > 130;
   const links = memberLinks(member);
+  const open = onOpenProfile ? () => onOpenProfile(member) : undefined;
 
   return (
     <div className="group h-full">
-      <div className="pc-team-card">
+      <div
+        className={"pc-team-card" + (open ? " pc-team-clickable" : "")}
+        role={open ? "button" : undefined}
+        tabIndex={open ? 0 : undefined}
+        aria-label={open ? `View ${member.name}'s profile` : undefined}
+        onClick={open}
+        onKeyDown={cardKeyHandler(open)}
+      >
         <div className="pc-team-banner">
           <div aria-hidden="true" className="pc-team-banner-dots" />
           {member.experience && (
@@ -194,7 +237,11 @@ export function TeamCard({ member }: { member: Member }) {
                 {hasLongBio && (
                   <button
                     type="button"
-                    onClick={() => setExpanded((v) => !v)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setExpanded((v) => !v);
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
                     className="pc-team-toggle"
                   >
                     {expanded ? "Show less" : "Read more"}
@@ -212,7 +259,11 @@ export function TeamCard({ member }: { member: Member }) {
                 {!expanded && skills.length > 4 && (
                   <button
                     type="button"
-                    onClick={() => setExpanded(true)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      setExpanded(true);
+                    }}
+                    onKeyDown={(e) => e.stopPropagation()}
                     className="pc-team-skill-more"
                   >
                     +{skills.length - 4} more
@@ -222,8 +273,8 @@ export function TeamCard({ member }: { member: Member }) {
             )}
           </div>
         )}
-        {links.length > 0 && (
-          <div className="pc-team-links-wrap">
+        <div className="pc-team-links-wrap">
+          {links.length > 0 && (
             <div className="pc-team-links">
               {links.map((link) => (
                 <a
@@ -231,6 +282,8 @@ export function TeamCard({ member }: { member: Member }) {
                   href={link.href}
                   aria-label={`${member.name} — ${link.label}`}
                   title={link.label}
+                  onClick={(e) => e.stopPropagation()}
+                  onKeyDown={(e) => e.stopPropagation()}
                   {...(link.isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
                   className={`pc-team-link ${link.modifier}`}
                 >
@@ -239,27 +292,48 @@ export function TeamCard({ member }: { member: Member }) {
                 </a>
               ))}
             </div>
-          </div>
-        )}
+          )}
+          {open && (
+            <span className="pc-team-profile-cue">
+              View profile <ArrowRight size={13} aria-hidden="true" />
+            </span>
+          )}
+        </div>
       </div>
     </div>
   );
 }
 
 /** Horizontal spotlight card rendered for groups with `layout: "spotlight"`. */
-function LeaderCard({ member, groupName }: { member: Member; groupName: string }) {
+function LeaderCard({
+  member,
+  groupName,
+  onOpenProfile,
+}: {
+  member: Member;
+  groupName: string;
+  onOpenProfile?: (member: Member) => void;
+}) {
   const [brokenUrl, setBrokenUrl] = useState("");
   const skills = (member.skills || []).map((s) => s.trim()).filter(Boolean);
   const links = memberLinks(member);
+  const open = onOpenProfile ? () => onOpenProfile(member) : undefined;
 
   return (
-    <article className="pc-team-leader-card">
+    <article
+      className={"pc-team-leader-card" + (open ? " pc-team-clickable" : "")}
+      role={open ? "button" : undefined}
+      tabIndex={open ? 0 : undefined}
+      aria-label={open ? `View ${member.name}'s profile` : undefined}
+      onClick={open}
+      onKeyDown={cardKeyHandler(open)}
+    >
       <div className="pc-team-leader-media">
         {member.image && brokenUrl !== member.image ? (
           <img
             alt={member.name + " portrait"}
             className="pc-team-leader-img"
-            src={teamPhoto(member.image)}
+            src={teamPhoto(member.image, 400)}
             onError={() => setBrokenUrl(member.image!)}
           />
         ) : (
@@ -294,36 +368,55 @@ function LeaderCard({ member, groupName }: { member: Member; groupName: string }
             ))}
           </div>
         )}
-        {links.length > 0 && (
-          <div className="pc-team-leader-links">
-            {links.map((link) => (
-              <a
-                key={link.key}
-                href={link.href}
-                aria-label={`${member.name} — ${link.label}`}
-                title={link.label}
-                {...(link.isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
-                className={`pc-team-link ${link.modifier}`}
-              >
-                {link.icon}
-                <span>{link.label}</span>
-              </a>
-            ))}
-          </div>
-        )}
+        <div className="pc-team-leader-links">
+          {links.map((link) => (
+            <a
+              key={link.key}
+              href={link.href}
+              aria-label={`${member.name} — ${link.label}`}
+              title={link.label}
+              onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => e.stopPropagation()}
+              {...(link.isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+              className={`pc-team-link ${link.modifier}`}
+            >
+              {link.icon}
+              <span>{link.label}</span>
+            </a>
+          ))}
+          {open && (
+            <span className="pc-team-profile-cue" style={{ marginTop: 0, marginLeft: "auto" }}>
+              View profile <ArrowRight size={13} aria-hidden="true" />
+            </span>
+          )}
+        </div>
       </div>
     </article>
   );
 }
 
 /** Compact directory row used in Index view. */
-function IndexRow({ member }: { member: Member }) {
+function IndexRow({
+  member,
+  onOpenProfile,
+}: {
+  member: Member;
+  onOpenProfile?: (member: Member) => void;
+}) {
   const [brokenUrl, setBrokenUrl] = useState("");
   const skills = (member.skills || []).map((s) => s.trim()).filter(Boolean);
   const links = memberLinks(member);
+  const open = onOpenProfile ? () => onOpenProfile(member) : undefined;
 
   return (
-    <div className="pc-team-index-row">
+    <div
+      className={"pc-team-index-row" + (open ? " pc-team-clickable" : "")}
+      role={open ? "button" : undefined}
+      tabIndex={open ? 0 : undefined}
+      aria-label={open ? `View ${member.name}'s profile` : undefined}
+      onClick={open}
+      onKeyDown={cardKeyHandler(open)}
+    >
       <div className="pc-team-index-person">
         <div className="pc-team-index-avatar">
           {member.image && brokenUrl !== member.image ? (
@@ -359,6 +452,8 @@ function IndexRow({ member }: { member: Member }) {
             href={link.href}
             aria-label={`${member.name} — ${link.label}`}
             title={link.label}
+            onClick={(e) => e.stopPropagation()}
+            onKeyDown={(e) => e.stopPropagation()}
             {...(link.isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
             className={`pc-team-link ${link.modifier}`}
           >
@@ -366,14 +461,240 @@ function IndexRow({ member }: { member: Member }) {
             <span>{link.label}</span>
           </a>
         ))}
+        {open && (
+          <span className="pc-team-profile-cue" style={{ marginTop: 0, marginLeft: 4 }}>
+            Profile <ArrowRight size={13} aria-hidden="true" />
+          </span>
+        )}
       </div>
+    </div>
+  );
+}
+
+/** Dedicated employee profile view rendered on /pocomatdevineers-team?member=... */
+function TeamMemberProfile({
+  match,
+  allEntries,
+  onBack,
+  onSelectMember,
+}: {
+  match: MatchedMember;
+  allEntries: { member: Member; group: TeamGroupData }[];
+  onBack: () => void;
+  onSelectMember: (member: Member) => void;
+}) {
+  const { member, group, flatIndex } = match;
+  const [brokenUrl, setBrokenUrl] = useState("");
+  const skills = (member.skills || []).map((s) => s.trim()).filter(Boolean);
+  const links = memberLinks(member);
+  const prev = flatIndex > 0 ? allEntries[flatIndex - 1].member : null;
+  const next = flatIndex < allEntries.length - 1 ? allEntries[flatIndex + 1].member : null;
+  const peers = group.members
+    .filter((m) => (m._id && member._id ? m._id !== member._id : m.name !== member.name))
+    .slice(0, 3);
+
+  useEffect(() => {
+    setBrokenUrl("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }, [member._id, member.name]);
+
+  useEffect(() => {
+    const onKey = (e: globalThis.KeyboardEvent) => {
+      if (e.key === "Escape") onBack();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [onBack]);
+
+  return (
+    <div className="pc-profile-shell">
+      <div className="pc-profile-topbar">
+        <button type="button" onClick={onBack} className="pc-profile-back">
+          <ArrowLeft size={15} aria-hidden="true" />
+          Back to Full Team
+        </button>
+        <div className="pc-profile-pager">
+          <button
+            type="button"
+            disabled={!prev}
+            onClick={() => prev && onSelectMember(prev)}
+            className="pc-profile-nav-btn"
+            aria-label={prev ? `Previous: ${prev.name}` : "No previous member"}
+          >
+            <ChevronLeft size={15} aria-hidden="true" />
+            <span>{prev ? prev.name : "Previous"}</span>
+          </button>
+          <button
+            type="button"
+            disabled={!next}
+            onClick={() => next && onSelectMember(next)}
+            className="pc-profile-nav-btn"
+            aria-label={next ? `Next: ${next.name}` : "No next member"}
+          >
+            <span>{next ? next.name : "Next"}</span>
+            <ChevronRight size={15} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      <article className="pc-profile-card">
+        <div className="pc-profile-banner">
+          <div aria-hidden="true" className="pc-team-banner-dots" />
+        </div>
+        <div className="pc-profile-header">
+          <div className="pc-profile-avatar">
+            {member.image && brokenUrl !== member.image ? (
+              <img
+                alt={member.name + " portrait"}
+                src={teamPhoto(member.image, 480)}
+                onError={() => setBrokenUrl(member.image!)}
+              />
+            ) : (
+              <div
+                role="img"
+                aria-label={member.name + " portrait"}
+                className="pc-profile-avatar-fallback"
+              >
+                {initials(member.name)}
+              </div>
+            )}
+          </div>
+          <div className="pc-profile-identity">
+            <div className="pc-profile-badges">
+              <span className="pc-team-leader-badge">
+                {group.layout === "spotlight" ? (
+                  <Crown size={11} aria-hidden="true" />
+                ) : (
+                  <Users size={11} aria-hidden="true" />
+                )}
+                {group.name}
+              </span>
+              {member.experience && (
+                <span className="pc-team-leader-exp">
+                  <Briefcase size={11} aria-hidden="true" />
+                  {member.experience}
+                </span>
+              )}
+              {member.featured && (
+                <span className="pc-team-leader-exp">
+                  <Sparkles size={11} aria-hidden="true" />
+                  Featured
+                </span>
+              )}
+            </div>
+            <h1 className="pc-profile-name">{member.name}</h1>
+            <p className="pc-profile-role">{member.role}</p>
+            {member.specialization && <p className="pc-profile-spec">{member.specialization}</p>}
+            {links.length > 0 && (
+              <div className="pc-profile-links">
+                {links.map((link) => (
+                  <a
+                    key={link.key}
+                    href={link.href}
+                    aria-label={`${member.name} — ${link.label}`}
+                    {...(link.isEmail ? {} : { target: "_blank", rel: "noopener noreferrer" })}
+                    className={`pc-team-link ${link.modifier}`}
+                  >
+                    {link.icon}
+                    <span>{link.label}</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="pc-profile-body">
+          <div>
+            <div className="pc-profile-section">
+              <h2 className="pc-profile-heading">About</h2>
+              <p className="pc-profile-bio">
+                {member.bio?.trim()
+                  ? member.bio.trim()
+                  : `${member.name} works as ${member.role} in the ${group.name} team at Pocomat Web Devineers${
+                      member.specialization ? `, focusing on ${member.specialization}` : ""
+                    }.`}
+              </p>
+            </div>
+            {skills.length > 0 && (
+              <div className="pc-profile-section">
+                <h2 className="pc-profile-heading">Skills & Expertise</h2>
+                <div className="pc-profile-skills">
+                  {skills.map((skill) => (
+                    <span key={skill} className="pc-profile-skill">
+                      {skill}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <aside className="pc-profile-meta-card" aria-label="Role details">
+            <div className="pc-profile-meta-row">
+              <span className="pc-profile-meta-label">Team Group</span>
+              <span className="pc-profile-meta-val">{group.name}</span>
+            </div>
+            <div className="pc-profile-meta-row">
+              <span className="pc-profile-meta-label">Role</span>
+              <span className="pc-profile-meta-val">{member.role}</span>
+            </div>
+            {member.specialization && (
+              <div className="pc-profile-meta-row">
+                <span className="pc-profile-meta-label">Specialization</span>
+                <span className="pc-profile-meta-val">{member.specialization}</span>
+              </div>
+            )}
+            {member.experience && (
+              <div className="pc-profile-meta-row">
+                <span className="pc-profile-meta-label">Experience</span>
+                <span className="pc-profile-meta-val">{member.experience}</span>
+              </div>
+            )}
+            {member.email && (
+              <div className="pc-profile-meta-row">
+                <span className="pc-profile-meta-label">Email</span>
+                <span className="pc-profile-meta-val">{member.email}</span>
+              </div>
+            )}
+          </aside>
+        </div>
+      </article>
+
+      {peers.length > 0 && (
+        <section className="pc-profile-peers" aria-label={`More in ${group.name}`}>
+          <h2 className="pc-profile-heading">More in {group.name}</h2>
+          <div className="pc-profile-peers-grid">
+            {peers.map((peer, i) => (
+              <button
+                key={peer._id || i + peer.name}
+                type="button"
+                onClick={() => onSelectMember(peer)}
+                className="pc-profile-peer-card"
+              >
+                <div className="pc-team-index-avatar">
+                  {peer.image ? (
+                    <img alt={peer.name + " portrait"} src={teamPhoto(peer.image)} />
+                  ) : (
+                    <span>{initials(peer.name)}</span>
+                  )}
+                </div>
+                <div style={{ minWidth: 0 }}>
+                  <p className="pc-team-index-name">{peer.name}</p>
+                  <p className="pc-team-index-role">{peer.role}</p>
+                </div>
+              </button>
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }
 
 // The team display. With `hierarchical` (used on /pocomatdevineers-team), renders
 // whatever visible non-empty groups GET /api/wd-team returns using each group's `layout`.
-// A successful `groups: []` response renders an empty state; `ORIGINAL_GROUPS` is shown only if the request fails.
+// Clicking any member opens their profile in /pocomatdevineers-team?member=...
 export function TeamGrid({
   limit,
   hierarchical = false,
@@ -382,10 +703,35 @@ export function TeamGrid({
   hierarchical?: boolean;
 }) {
   const { loading, fromAdmin, empty, groups } = useTeamGroups();
+  const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
 
   const [selectedGroupId, setSelectedGroupId] = useState<string>("all");
   const [query, setQuery] = useState("");
   const [view, setView] = useState<"gallery" | "index">("gallery");
+
+  const memberParam = hierarchical ? searchParams.get("member") : null;
+  const matchedProfile = useMemo(
+    () => (memberParam ? findMemberByParam(groups, memberParam) : null),
+    [groups, memberParam],
+  );
+  const allEntries = useMemo(
+    () => groups.flatMap((group) => group.members.map((member) => ({ member, group }))),
+    [groups],
+  );
+
+  const openProfile = (member: Member) => {
+    const param = getMemberParam(member);
+    if (hierarchical) {
+      setSearchParams({ member: param });
+    } else {
+      navigate(`/pocomatdevineers-team?member=${encodeURIComponent(param)}`);
+    }
+  };
+
+  const closeProfile = () => {
+    setSearchParams({});
+  };
 
   const homeMembers = useMemo(() => {
     const all = groups.flatMap((g) => g.members);
@@ -418,8 +764,32 @@ export function TeamGrid({
         data-managed={fromAdmin ? "team" : undefined}
       >
         {homeMembers.map((m, i) => (
-          <TeamCard key={m._id || i + m.name} member={m} />
+          <TeamCard key={m._id || i + m.name} member={m} onOpenProfile={openProfile} />
         ))}
+      </div>
+    );
+  }
+
+  if (memberParam && matchedProfile) {
+    return (
+      <div data-managed={fromAdmin ? "team" : undefined}>
+        <TeamMemberProfile
+          match={matchedProfile}
+          allEntries={allEntries}
+          onBack={closeProfile}
+          onSelectMember={openProfile}
+        />
+      </div>
+    );
+  }
+
+  if (memberParam && !matchedProfile) {
+    return (
+      <div className="pc-team-empty" data-managed={fromAdmin ? "team" : undefined}>
+        Employee profile not found.{" "}
+        <button type="button" onClick={closeProfile} className="pc-team-toggle">
+          Back to Full Team
+        </button>
       </div>
     );
   }
@@ -540,7 +910,11 @@ export function TeamGrid({
               {view === "index" ? (
                 <div className="pc-team-index-list">
                   {group.members.map((m, i) => (
-                    <IndexRow key={m._id || i + m.name} member={m} />
+                    <IndexRow
+                      key={m._id || i + m.name}
+                      member={m}
+                      onOpenProfile={openProfile}
+                    />
                   ))}
                 </div>
               ) : group.layout === "spotlight" ? (
@@ -551,13 +925,22 @@ export function TeamGrid({
                   }
                 >
                   {group.members.map((m, i) => (
-                    <LeaderCard key={m._id || i + m.name} member={m} groupName={group.name} />
+                    <LeaderCard
+                      key={m._id || i + m.name}
+                      member={m}
+                      groupName={group.name}
+                      onOpenProfile={openProfile}
+                    />
                   ))}
                 </div>
               ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
                   {group.members.map((m, i) => (
-                    <TeamCard key={m._id || i + m.name} member={m} />
+                    <TeamCard
+                      key={m._id || i + m.name}
+                      member={m}
+                      onOpenProfile={openProfile}
+                    />
                   ))}
                 </div>
               )}

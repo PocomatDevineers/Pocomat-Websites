@@ -84,5 +84,45 @@
 .pc-team-index-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .pc-team-index-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:6px}
 .pc-team-empty{text-align:center;padding:48px 20px;border:1px dashed #cbd5e1;border-radius:20px;color:#64748b;font-size:14px}
-@media(max-width:900px){.pc-team-leaders-grid{grid-template-columns:1fr}.pc-team-index-row{grid-template-columns:1fr;align-items:flex-start}.pc-team-index-links{justify-content:flex-start}}
-@media(max-width:600px){.pc-team-leader-card{grid-template-columns:1fr}.pc-team-leader-media{min-height:220px}.pc-team-search,.pc-team-search input{width:100%}}
+.pc-team-clickable{cursor:pointer}
+.pc-team-clickable:focus-visible{outline:2px solid #16a34a;outline-offset:3px}
+.pc-team-profile-cue{display:inline-flex;align-items:center;justify-content:center;gap:5px;margin-top:14px;font-size:12px;font-weight:700;color:#15803d;opacity:0.85;transition:transform 200ms ease,opacity 200ms ease}
+.pc-team-clickable:hover .pc-team-profile-cue{opacity:1;transform:translateX(2px)}
+.pc-profile-shell{max-width:980px;margin:0 auto}
+.pc-profile-topbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:24px}
+.pc-profile-back{display:inline-flex;align-items:center;gap:8px;padding:9px 16px;border-radius:9999px;border:1px solid #e2e8f0;background:#ffffff;color:#0f172a;font-size:13px;font-weight:700;cursor:pointer;box-shadow:0 2px 8px rgba(15,23,42,0.04);transition:all 180ms ease}
+.pc-profile-back:hover{border-color:#bbf7d0;background:#f0fdf4;color:#15803d;transform:translateX(-2px)}
+.pc-profile-pager{display:inline-flex;align-items:center;gap:8px}
+.pc-profile-nav-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:9999px;border:1px solid #e2e8f0;background:#ffffff;color:#475569;font-size:12.5px;font-weight:600;cursor:pointer;transition:all 180ms ease}
+.pc-profile-nav-btn:hover:not(:disabled){border-color:#cbd5e1;color:#0f172a;background:#f8fafc}
+.pc-profile-nav-btn:disabled{opacity:0.45;cursor:not-allowed}
+.pc-profile-card{background:#ffffff;border:1px solid #e2e8f0;border-radius:28px;overflow:hidden;box-shadow:0 20px 50px -16px rgba(15,23,42,0.1)}
+.pc-profile-banner{position:relative;height:156px;background:radial-gradient(circle at 18% 25%,rgba(167,243,208,0.4),transparent 55%),radial-gradient(circle at 82% 20%,rgba(45,212,191,0.35),transparent 50%),linear-gradient(135deg,#065f46 0%,#059669 52%,#0d9488 100%)}
+.pc-profile-header{position:relative;padding:0 36px 32px;display:flex;flex-wrap:wrap;align-items:flex-end;gap:28px;margin-top:-76px;border-bottom:1px solid #f1f5f9}
+.pc-profile-avatar{width:160px;height:160px;border-radius:28px;overflow:hidden;flex-shrink:0;background:#ffffff;border:5px solid #ffffff;box-shadow:0 0 0 1px rgba(16,185,129,0.25),0 18px 36px -10px rgba(15,23,42,0.26);display:flex;align-items:center;justify-content:center}
+.pc-profile-avatar img{width:100%;height:100%;object-fit:cover;display:block}
+.pc-profile-avatar-fallback{width:100%;height:100%;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#f0fdf4,#dcfce7);color:#15803d;font-size:48px;font-weight:800}
+.pc-profile-identity{flex:1 1 300px;padding-top:86px;min-width:0}
+.pc-profile-badges{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:10px}
+.pc-profile-name{margin:0;font-size:clamp(26px,3.2vw,36px);line-height:1.18;font-weight:800;color:#0f172a;letter-spacing:-0.025em}
+.pc-profile-role{margin:6px 0 0;font-size:14px;font-weight:700;color:#059669;text-transform:uppercase;letter-spacing:0.07em}
+.pc-profile-spec{margin:10px 0 0;display:inline-flex;align-items:center;gap:6px;padding:5px 13px;border-radius:9999px;background:#f0fdf4;border:1px solid #bbf7d0;color:#15803d;font-size:12.5px;font-weight:600}
+.pc-profile-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.pc-profile-body{padding:32px 36px;display:grid;grid-template-columns:1.5fr 1fr;gap:28px;align-items:start}
+.pc-profile-section{margin-bottom:24px}
+.pc-profile-section:last-child{margin-bottom:0}
+.pc-profile-heading{margin:0 0 12px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:0.08em;color:#64748b}
+.pc-profile-bio{margin:0;font-size:15px;line-height:1.75;color:#334155;white-space:pre-line}
+.pc-profile-skills{display:flex;flex-wrap:wrap;gap:8px}
+.pc-profile-skill{padding:6px 13px;border-radius:10px;background:#f8fafc;color:#1e293b;border:1px solid #e2e8f0;font-size:12.5px;font-weight:600}
+.pc-profile-meta-card{background:#f8fafc;border:1px solid #e2e8f0;border-radius:20px;padding:22px;display:flex;flex-direction:column;gap:14px}
+.pc-profile-meta-row{display:flex;flex-direction:column;gap:3px;padding-bottom:12px;border-bottom:1px solid #e2e8f0}
+.pc-profile-meta-row:last-child{padding-bottom:0;border-bottom:none}
+.pc-profile-meta-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:0.07em;color:#64748b}
+.pc-profile-meta-val{font-size:14px;font-weight:700;color:#0f172a}
+.pc-profile-peers{margin-top:40px}
+.pc-profile-peers-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pc-profile-peer-card{display:flex;align-items:center;gap:12px;padding:14px;border-radius:18px;background:#ffffff;border:1px solid #e2e8f0;text-align:left;cursor:pointer;transition:all 180ms ease}
+.pc-profile-peer-card:hover{border-color:#bbf7d0;transform:translateY(-2px);box-shadow:0 12px 24px -10px rgba(16,185,129,0.18)}
+@media(max-width:900px){.pc-team-leaders-grid{grid-template-columns:1fr}.pc-team-index-row{grid-template-columns:1fr;align-items:flex-start}.pc-team-index-links{justify-content:flex-start}.pc-profile-body{grid-template-columns:1fr}.pc-profile-peers-grid{grid-template-columns:1fr}}
+@media(max-width:600px){.pc-team-leader-card{grid-template-columns:1fr}.pc-team-leader-media{min-height:220px}.pc-team-search,.pc-team-search input{width:100%}.pc-profile-header{padding:0 20px 24px;margin-top:-64px;gap:16px}.pc-profile-avatar{width:128px;height:128px;border-radius:22px}.pc-profile-identity{padding-top:0}.pc-profile-body{padding:24px 20px}}

@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   ORIGINAL_GROUPS,
   fetchTeamGroups,
+  findMemberByParam,
+  getMemberParam,
   resolveTeamViewState,
 } from "../src/website/content/teamState.ts";
 
@@ -56,4 +58,34 @@ test("TeamGrid state: returns API groups when populated", async () => {
   assert.equal(okView.fromAdmin, true);
   assert.equal(okView.empty, false);
   assert.deepEqual(okView.groups, groups);
+});
+
+test("employee profile lookup matches by _id, slug+suffix, and plain name slug", () => {
+  const groups = [
+    {
+      _id: "g1",
+      name: "Leadership",
+      order: 1,
+      layout: "spotlight",
+      members: [
+        { _id: "65f1a2b3c4d5e6f708112233", name: "Raj Kumar Gurung", role: "CEO" },
+      ],
+    },
+    {
+      _id: "g2",
+      name: "Developer",
+      order: 2,
+      layout: "grid",
+      members: [
+        { _id: "65f1a2b3c4d5e6f708998877", name: "Aditya Karki", role: "Senior Developer" },
+      ],
+    },
+  ];
+
+  const param = getMemberParam(groups[1].members[0]);
+  assert.equal(param, "aditya-karki-998877");
+  assert.equal(findMemberByParam(groups, param)?.member.name, "Aditya Karki");
+  assert.equal(findMemberByParam(groups, "65f1a2b3c4d5e6f708112233")?.member.name, "Raj Kumar Gurung");
+  assert.equal(findMemberByParam(groups, "raj-kumar-gurung")?.group.name, "Leadership");
+  assert.equal(findMemberByParam(groups, "unknown-person"), null);
 });

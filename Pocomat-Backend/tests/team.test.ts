@@ -137,6 +137,8 @@ test("hierarchy reference validation, delete guards, case-insensitive role uniqu
   const mCto = (await admin.call("POST", "/api/wd-team", { name: "Bina", roleId: rCto._id, featured: true })).data;
   const mCeo = (await admin.call("POST", "/api/wd-team", { name: "Aarav", roleId: rCeo._id })).data;
   const mOverride = (await admin.call("POST", "/api/wd-team", { name: "Zed", roleId: rCto._id, order: 0 })).data;
+  const mFirst = (await admin.call("POST", "/api/wd-team", { name: "Sujal", roleId: rCto._id, order: 1 })).data;
+  const mSecond = (await admin.call("POST", "/api/wd-team", { name: "Ankit", roleId: rCto._id, order: 2 })).data;
   const mDraft = (await admin.call("POST", "/api/wd-team", { name: "DraftPerson", roleId: rDevLead._id, status: "draft" })).data;
   await admin.call("POST", "/api/wd-team", { name: "HiddenGroupPerson", roleId: rHidden._id });
 
@@ -146,18 +148,20 @@ test("hierarchy reference validation, delete guards, case-insensitive role uniqu
   assert.equal((await client(h)("GET", "/api/wd-team?all=true")).status, 401);
   assert.ok(mDraft._id);
 
-  // Public GET /api/wd-team: visible non-empty groups only; member.order (missing last) -> role.rank -> createdAt.
+  // Public GET /api/wd-team: positive manual order -> role.rank -> createdAt; 0 is no override.
   const pub = await client(h)("GET", "/api/wd-team");
   assert.equal(pub.status, 200);
   assert.deepEqual(pub.data.groups.map((g: any) => g.name), ["Leadership"]);
   assert.equal(pub.data.groups[0].layout, "spotlight");
   assert.deepEqual(
     pub.data.groups[0].members.map((m: any) => m.name),
-    ["Zed", "Aarav", "Bina"],
+    ["Sujal", "Ankit", "Aarav", "Bina", "Zed"],
   );
   assert.equal(mCto.featured, true);
   assert.equal(mCeo.order, undefined);
   assert.equal(mOverride.order, 0);
+  assert.equal(mFirst.order, 1);
+  assert.equal(mSecond.order, 2);
 });
 
 test("team members save and return detailed bio, skills, and social links", async () => {
