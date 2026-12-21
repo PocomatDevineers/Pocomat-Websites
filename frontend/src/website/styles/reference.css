@@ -1527,3 +1527,15 @@ a[data-group-card]:hover{background:rgba(255,255,255,.95)!important;border:2px s
 a[data-group-card]:hover>div:first-child{background:linear-gradient(135deg,rgb(240,253,244),rgb(220,252,231))!important;border-color:rgba(var(--brand),.19)!important}
 a[data-group-card]:hover img{filter:brightness(1.05)!important}a[data-group-card]:hover h2{color:rgb(15,23,42)!important}a[data-group-card]:hover>div:last-child{background:rgb(var(--brand))!important}
 
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}

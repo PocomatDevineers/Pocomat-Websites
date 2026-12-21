@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Suspense, type ReactNode } from "react";
 import { ContentProvider } from "@/website/content/ContentProvider";
 import { SITE_URL } from "@/lib/seo";
+import { SmoothScroll } from "@/website/lib/SmoothScroll";
 import "@/website/styles/reference.css";
 
 export const metadata: Metadata = {
@@ -22,11 +23,13 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
+        <SmoothScroll>
         <div id="root">
           <Suspense fallback={null}>
             <ContentProvider>{children}</ContentProvider>
           </Suspense>
         </div>
+        </SmoothScroll>
       </body>
     </html>
   );

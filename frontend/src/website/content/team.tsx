@@ -172,8 +172,6 @@ export function TeamCard({
   onOpenProfile?: (member: Member) => void;
 }) {
   const [brokenUrl, setBrokenUrl] = useState("");
-  const skills = (member.skills || []).map((s) => s.trim()).filter(Boolean);
-  const bio = member.bio?.trim() || "";
   const links = memberLinks(member);
   const open = onOpenProfile ? () => onOpenProfile(member) : undefined;
   const avatar = (
@@ -197,6 +195,21 @@ export function TeamCard({
           aria-label={`${member.name} portrait`}
           className="flex h-full w-full items-center justify-center text-sm font-medium text-green-700 dark:text-green-300"
         >
+          {initials(member.name)}
+        </div>
+      )}
+    </div>
+  );
+  const galleryImage = (
+    <div className="pc-team-gallery-image">
+      {member.image && brokenUrl !== member.image ? (
+        <img
+          alt={`${member.name} portrait`}
+          src={teamPhoto(member.image)}
+          onError={() => setBrokenUrl(member.image!)}
+        />
+      ) : (
+        <div role="img" aria-label={`${member.name} portrait`}>
           {initials(member.name)}
         </div>
       )}
@@ -264,56 +277,18 @@ export function TeamCard({
   }
 
   return (
-    <article className={cardBase}>
-      <div className="pc-team-card-avatar-row relative flex items-start justify-center">
-        {member.experience && (
-          <span className="pc-team-card-chip absolute right-0 top-0 font-normal text-slate-400 dark:text-slate-500">
-            {member.experience}
-          </span>
-        )}
-        {avatar}
-      </div>
-      <h3 className="pc-team-card-name mt-3 font-medium leading-5 text-slate-900 dark:text-slate-100">
-        {member.name}
-      </h3>
-      <div className="mt-1 flex items-center justify-center gap-2">
-        <span className="h-2 w-2 rounded-full bg-green-500" aria-hidden="true" />
-        <p className="pc-team-card-role font-medium uppercase tracking-wide text-green-700 dark:text-green-300">
-          {member.role}
-        </p>
-      </div>
-      {member.specialization && (
-        <span className="pc-team-card-chip mx-auto mt-2 w-fit rounded-full border border-green-200 bg-green-50 px-2 py-1 font-normal text-green-700 dark:border-green-800 dark:bg-green-900/30 dark:text-green-300">
-          {member.specialization}
-        </span>
-      )}
-      {bio && (
-        <p className="pc-team-card-bio line-clamp-2 mt-3 text-left font-normal text-slate-500 dark:text-slate-400">
-          {bio}
-        </p>
-      )}
-      {skills.length > 0 && (
-        <div className="mt-3 flex flex-wrap justify-center gap-2">
-          {skills.slice(0, 3).map((skill) => (
-            <span
-              key={skill}
-              className="pc-team-card-chip rounded-full border border-slate-200 px-2 py-1 font-normal text-slate-600 dark:border-slate-700 dark:text-slate-300"
-            >
-              {skill}
-            </span>
-          ))}
-          {skills.length > 3 && (
-            <span className="pc-team-card-chip rounded-full border border-green-200 px-2 py-1 font-normal text-green-700 dark:border-green-800 dark:text-green-300">
-              +{skills.length - 3}
-            </span>
-          )}
+    <article className="pc-team-card-gallery">
+      {galleryImage}
+      <div className="pc-team-gallery-body">
+        <h3>{member.name}</h3>
+        <p>{member.role}</p>
+        <div className="pc-team-gallery-footer">
+          <span>Pokhara</span>
+          <div className="pc-team-gallery-actions">
+            {socialLinks}
+            {profileButton}
+          </div>
         </div>
-      )}
-      <div className="mt-auto pt-4">
-        {links.length > 0 && (
-          <div className="flex items-center justify-center gap-2">{socialLinks}</div>
-        )}
-        {profileButton && <div className="mt-3 flex justify-center">{profileButton}</div>}
       </div>
     </article>
   );

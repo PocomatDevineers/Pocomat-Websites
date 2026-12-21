@@ -61,9 +61,9 @@ test("TeamGrid state: returns API groups when populated", async () => {
   assert.deepEqual(okView.groups, groups);
 });
 
-test("TeamCard variant: interns and web developers use the minimal card", () => {
-  assert.equal(teamCardVariant("Intern"), "minimal");
-  assert.equal(teamCardVariant("Web Developer"), "minimal");
+test("TeamCard variant: all employees including interns and web developers use the detailed card", () => {
+  assert.equal(teamCardVariant("Intern"), "detailed");
+  assert.equal(teamCardVariant("Web Developer"), "detailed");
   assert.equal(teamCardVariant("Senior Developer"), "detailed");
 });
 

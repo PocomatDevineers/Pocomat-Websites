@@ -40,8 +40,8 @@ export interface TeamViewState {
 
 export type TeamCardVariant = "detailed" | "minimal";
 
-export function teamCardVariant(role: string): TeamCardVariant {
-  return /\b(?:interns?|web\s+developers?)\b/i.test(role) ? "minimal" : "detailed";
+export function teamCardVariant(_role: string): TeamCardVariant {
+  return "detailed";
 }
 
 // Built-in fallback groups shown only when fetching /api/wd-team fails.

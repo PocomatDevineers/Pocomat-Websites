@@ -72,6 +72,22 @@ export default function Full_abroadstudy_contact() {
                     </div>
                   </a>
                   <a
+                    href="tel:+9779806642150"
+                    className="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm hover:border-green-600 hover:shadow-md transition-all duration-300 group"
+                  >
+                    <div className="w-10 h-10 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-center text-slate-500 group-hover:bg-green-600 group-hover:text-white group-hover:border-green-600 transition-all duration-300 shrink-0 shadow-sm">
+                      <ReferenceIcon name="e05f67b277b43f" />
+                    </div>
+                    <div>
+                      <h4 className="text-xs font-bold text-slate-400 uppercase tracking-wider">
+                        {"Phone Number"}
+                      </h4>
+                      <p className="text-slate-950 font-bold text-base mt-0.5 tracking-tight">
+                        {"+977 9806642150"}
+                      </p>
+                    </div>
+                  </a>
+                  <a
                     href="mailto:info@pocomat.edu.np"
                     className="flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200/70 shadow-sm hover:border-green-600 hover:shadow-md transition-all duration-300 group"
                   >

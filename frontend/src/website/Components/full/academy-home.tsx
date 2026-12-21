@@ -63,6 +63,10 @@ export default function Full_academy_home() {
                     <ReferenceIcon name="f4a05c15168719" />
                     {"9856068260"}
                   </a>
+                  <a href="tel:+9779827161010" className="btn-outline">
+                    <ReferenceIcon name="f4a05c15168719" />
+                    {"+977 982-7161010"}
+                  </a>
                 </div>
                 <div className="hero-stats">
                   <div className="stat">
@@ -892,21 +896,6 @@ export default function Full_academy_home() {
                   </div>
                 </div>
               </div>
-              <div className="mt-16 pt-8 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-slate-500 font-semibold">
-                <div className="flex flex-wrap items-center justify-center gap-6">
-                  <div className="flex items-center gap-1.5">
-                    <ReferenceIcon name="7cd5483afa726e" />
-                    <span>{"Tika Bhawan, Mahendrapool, Pokhara"}</span>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <ReferenceIcon name="39bb8488cc1879" />
-                    <span>{"061 - 578995"}</span>
-                  </div>
-                </div>
-                <div className="text-slate-400">
-                  {"© 2026 Pocomat Computer"}
-                </div>
-              </div>
             </div>
           </section>
           <section className="relative py-20 md:py-28 bg-[#fafbfc] overflow-hidden border-t border-slate-100">
@@ -1174,6 +1163,15 @@ export default function Full_academy_home() {
                       <span>{"9856068260"}</span>
                     </a>
                     <a
+                      href="tel:+9779827161010"
+                      className="flex items-center gap-3 hover:text-white transition-colors duration-150 w-fit"
+                    >
+                      <div className="p-2 bg-white/5 rounded-lg border border-white/10">
+                        <ReferenceIcon name="4b279a05dedca0" />
+                      </div>
+                      <span>{"+977 982-7161010"}</span>
+                    </a>
+                    <a
                       href="mailto:info@pocomat.com"
                       className="flex items-center gap-3 hover:text-white transition-colors duration-150 w-fit"
                     >
@@ -1437,6 +1435,9 @@ export default function Full_academy_home() {
                       </p>
                       <p className="text-slate-500 font-medium text-sm mt-0.5 hover:text-green-600 transition-colors">
                         <a href="tel:9856068260">{"9856068260"}</a>
+                      </p>
+                      <p className="text-slate-500 font-medium text-sm mt-0.5 hover:text-green-600 transition-colors">
+                        <a href="tel:+9779827161010">{"+977 982-7161010"}</a>
                       </p>
                     </div>
                   </div>

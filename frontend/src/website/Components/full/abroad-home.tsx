@@ -72,6 +72,10 @@ export default function Full_abroad_home() {
                     <ReferenceIcon name="f4a05c15168719" />
                     {"061 - 584695"}
                   </a>
+                  <a href="tel:+9779806642150" className="btn-outline">
+                    <ReferenceIcon name="f4a05c15168719" />
+                    {"+977 9806642150"}
+                  </a>
                 </div>
                 <div className="hero-stats">
                   <div className="stat">
@@ -662,6 +666,15 @@ export default function Full_abroad_home() {
                       <span>{"061 - 584695"}</span>
                     </a>
                     <a
+                      href="tel:+9779806642150"
+                      className="flex items-center gap-3 hover:text-white transition-colors duration-150 w-fit"
+                    >
+                      <div className="p-2 bg-white/5 rounded-lg border border-white/10">
+                        <ReferenceIcon name="4b279a05dedca0" />
+                      </div>
+                      <span>{"+977 9806642150"}</span>
+                    </a>
+                    <a
                       href="mailto:info@pocomat.com"
                       className="flex items-center gap-3 hover:text-white transition-colors duration-150 w-fit"
                     >
@@ -965,6 +978,9 @@ export default function Full_abroad_home() {
                       </p>
                       <p className="text-slate-500 font-medium text-sm mt-0.5 hover:text-green-600 transition-colors">
                         <a href="tel:9856068260">{"9856068260"}</a>
+                      </p>
+                      <p className="text-slate-500 font-medium text-sm mt-0.5 hover:text-green-600 transition-colors">
+                        <a href="tel:+9779806642150">{"+977 9806642150"}</a>
                       </p>
                     </div>
                   </div>

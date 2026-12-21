@@ -156,6 +156,7 @@ export function Footer() {
               <li>{"devineers@pocomat.com"}</li>
               <li>{"061 - 584695"}</li>
               <li>{"9856068260"}</li>
+              <li>{"+977 982-7161010"}</li>
             </ul>
             <div className="flex items-center gap-3 mb-6">
               <a

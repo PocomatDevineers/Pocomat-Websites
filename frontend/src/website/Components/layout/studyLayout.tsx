@@ -1962,7 +1962,7 @@ export function SectionHeader() {
                   }
                 >
                   <ReferenceIcon name="bd72a0d56947a4" />
-                  <span>{"9856013470"}</span>
+                  <span>{"9856013470 / +977 9806642150"}</span>
                 </div>
                 <div
                   className={
@@ -2842,7 +2842,7 @@ export default function SectionLayout({ children }: { children: ReactNode }) {
                 <ul className="space-y-2 text-sm text-green-200 mb-5">
                   <li>{"Kathmandu, Nepal"}</li>
                   <li>{"info@pocomatinstitute.com"}</li>
-                  <li>{"9827161010"}</li>
+                  <li>{"+977 9806642150"}</li>
                 </ul>
                 <div className="flex items-center gap-3 mb-6">
                   <a

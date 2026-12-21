@@ -1619,6 +1619,15 @@ export default function HomePage() {
                     <span>{"9856068260"}</span>
                   </a>
                   <a
+                    href="tel:+9779827161010"
+                    className="flex items-center gap-3 hover:text-white transition-colors duration-150 w-fit"
+                  >
+                    <div className="p-2 bg-white/5 rounded-lg border border-white/10">
+                      <ReferenceIcon name="4b279a05dedca0" />
+                    </div>
+                    <span>{"+977 982-7161010"}</span>
+                  </a>
+                  <a
                     href="mailto:devineers@pocomat.com"
                     className="flex items-center gap-3 hover:text-white transition-colors duration-150 w-fit"
                   >
