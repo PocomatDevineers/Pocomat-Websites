@@ -221,6 +221,24 @@ export default function Full_computeracademy_enroll() {
                           <option value="Special Office Reception">
                             {"Special Office Reception"}
                           </option>
+                          <option value="Graphic Design & Multimedia">
+                            {"Graphic Design & Multimedia"}
+                          </option>
+                          <option value="Web Design & Development">
+                            {"Web Design & Development"}
+                          </option>
+                          <option value="Programming & Coding">
+                            {"Programming & Coding (C, C++, Java, Python)"}
+                          </option>
+                          <option value="Mastering Excel & Data Analysis">
+                            {"Mastering Excel & Data Analysis"}
+                          </option>
+                          <option value="Hardware & Networking">
+                            {"Hardware & Networking"}
+                          </option>
+                          <option value="Video Editing & Photography">
+                            {"Video Editing & Photography"}
+                          </option>
                         </Select>
                       </div>
                     </div>

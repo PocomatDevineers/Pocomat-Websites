@@ -204,19 +204,6 @@ export default function Full_computeracademy_about() {
                 </div>
               </div>
             </div>
-            <div className="mt-16 pt-8 border-t border-slate-200/60 flex flex-col sm:flex-row items-center justify-between gap-6 text-xs text-slate-500 font-semibold">
-              <div className="flex flex-wrap items-center justify-center gap-6">
-                <div className="flex items-center gap-1.5">
-                  <ReferenceIcon name="7cd5483afa726e" />
-                  <span>{"Tika Bhawan, Mahendrapool, Pokhara"}</span>
-                </div>
-                <div className="flex items-center gap-1.5">
-                  <ReferenceIcon name="39bb8488cc1879" />
-                  <span>{"061 - 578995"}</span>
-                </div>
-              </div>
-              <div className="text-slate-400">{"© 2026 Pocomat Computer"}</div>
-            </div>
           </div>
         </section>
       </DisclosureProvider>
