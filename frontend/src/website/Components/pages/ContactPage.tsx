@@ -78,7 +78,7 @@ export default function ContactPage() {
                       {"Phone"}
                     </h4>
                     <p className="text-slate-950 font-bold text-base mt-0.5 tracking-tight">
-                      {"+977 982-7161010"}
+                      {"9827161010"}
                     </p>
                   </div>
                 </a>

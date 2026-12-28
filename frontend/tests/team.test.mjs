@@ -6,6 +6,7 @@ import {
   findMemberByParam,
   getMemberParam,
   resolveTeamViewState,
+  selectHomeTeamMembers,
   teamCardVariant,
 } from "../src/website/content/teamState.ts";
 
@@ -95,4 +96,38 @@ test("employee profile lookup matches by _id, slug+suffix, and plain name slug",
   assert.equal(findMemberByParam(groups, "65f1a2b3c4d5e6f708112233")?.member.name, "Raj Kumar Gurung");
   assert.equal(findMemberByParam(groups, "raj-kumar-gurung")?.group.name, "Leadership");
   assert.equal(findMemberByParam(groups, "unknown-person"), null);
+});
+
+test("selectHomeTeamMembers(4) prioritizes CEO, COO, and 2 Senior Developers", () => {
+  const groups = [
+    {
+      _id: "g1",
+      name: "Leadership",
+      order: 1,
+      layout: "spotlight",
+      members: [
+        { name: "Alice", role: "Branch Manager", featured: true },
+        { name: "Bob", role: "CEO", featured: true },
+        { name: "Carol", role: "COO", featured: false },
+      ],
+    },
+    {
+      _id: "g2",
+      name: "Engineering",
+      order: 2,
+      layout: "grid",
+      members: [
+        { name: "Dave", role: "Junior Developer", featured: true },
+        { name: "Eve", role: "Senior Developer", featured: false },
+        { name: "Frank", role: "Senior Full-Stack Developer", featured: false },
+        { name: "Grace", role: "Senior Developer", featured: true },
+      ],
+    },
+  ];
+
+  const picked = selectHomeTeamMembers(groups, 4);
+  assert.deepEqual(
+    picked.map((m) => m.name),
+    ["Bob", "Carol", "Eve", "Frank"],
+  );
 });

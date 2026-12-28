@@ -26,6 +26,7 @@ import {
   findMemberByParam,
   getMemberParam,
   resolveTeamViewState,
+  selectHomeTeamMembers,
   teamCardVariant,
   type MatchedMember,
   type Member,
@@ -723,12 +724,10 @@ export function TeamGrid({
     setSearchParams({});
   };
 
-  const homeMembers = useMemo(() => {
-    const all = groups.flatMap((g) => g.members);
-    const featured = all.filter((m) => m.featured);
-    const source = featured.length > 0 ? featured : all;
-    return typeof limit === "number" ? source.slice(0, limit) : source;
-  }, [groups, limit]);
+  const homeMembers = useMemo(
+    () => selectHomeTeamMembers(groups, limit),
+    [groups, limit],
+  );
 
   if (loading) {
     return (
@@ -747,9 +746,14 @@ export function TeamGrid({
   }
 
   if (!hierarchical) {
+    const isFourCol = limit === 4;
     return (
       <div
-        className="pc-team-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        className={
+          isFourCol
+            ? "pc-team-grid pc-team-grid--4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4"
+            : "pc-team-grid grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3"
+        }
         // Cards from the admin list are edited in the Team tab, not the page editor.
         data-managed={fromAdmin ? "team" : undefined}
       >

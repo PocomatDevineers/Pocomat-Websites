@@ -193,6 +193,44 @@ export function resolveTeamViewState(state: TeamFetchState): TeamViewState {
   };
 }
 
+export function selectHomeTeamMembers(
+  groups: TeamGroupData[],
+  limit?: number,
+): Member[] {
+  const all = groups.flatMap((g) => g.members);
+  if (limit === 4) {
+    const picked: Member[] = [];
+    const addFirstMatching = (re: RegExp, maxCount: number) => {
+      let added = 0;
+      for (const m of all) {
+        if (added >= maxCount) break;
+        if (picked.includes(m)) continue;
+        if (re.test(m.role || "")) {
+          picked.push(m);
+          added++;
+        }
+      }
+    };
+    addFirstMatching(/\bceo\b|chief\s+executive/i, 1);
+    addFirstMatching(/\bcoo\b|chief\s+operating/i, 1);
+    addFirstMatching(/\b(?:senior|sr\.?)\b.*\bdev(?:eloper)?\b/i, 2);
+
+    const remaining = [
+      ...all.filter((m) => m.featured && !picked.includes(m)),
+      ...all.filter((m) => !m.featured && !picked.includes(m)),
+    ];
+    for (const m of remaining) {
+      if (picked.length >= limit) break;
+      picked.push(m);
+    }
+    return picked.slice(0, limit);
+  }
+
+  const featured = all.filter((m) => m.featured);
+  const source = featured.length > 0 ? featured : all;
+  return typeof limit === "number" ? source.slice(0, limit) : source;
+}
+
 export function slugifyName(name: string): string {
   return name
     .toLowerCase()

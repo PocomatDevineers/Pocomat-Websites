@@ -1089,7 +1089,7 @@ export function SectionHeader() {
                   }
                 >
                   <ReferenceIcon name="bd72a0d56947a4" />
-                  <span>{"9856068260 / +977 982-7161010"}</span>
+                  <span>{"9856068260 / 9827161010"}</span>
                 </div>
                 <div
                   className={
@@ -1760,7 +1760,7 @@ export default function SectionLayout({ children }: { children: ReactNode }) {
                     </p>
                     <p>{"Inquiries & Admissions"}</p>
                     <p>{"9856068260"}</p>
-                    <p>{"+977 982-7161010"}</p>
+                    <p>{"9827161010"}</p>
                   </li>
                   <li>{"info@pocomat.com"}</li>
                 </ul>

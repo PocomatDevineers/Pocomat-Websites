@@ -65,7 +65,7 @@ export default function Full_academy_home() {
                   </a>
                   <a href="tel:+9779827161010" className="btn-outline">
                     <ReferenceIcon name="f4a05c15168719" />
-                    {"+977 982-7161010"}
+                    {"9827161010"}
                   </a>
                 </div>
                 <div className="hero-stats">
@@ -1169,7 +1169,7 @@ export default function Full_academy_home() {
                       <div className="p-2 bg-white/5 rounded-lg border border-white/10">
                         <ReferenceIcon name="4b279a05dedca0" />
                       </div>
-                      <span>{"+977 982-7161010"}</span>
+                      <span>{"9827161010"}</span>
                     </a>
                     <a
                       href="mailto:info@pocomat.com"
@@ -1437,7 +1437,7 @@ export default function Full_academy_home() {
                         <a href="tel:9856068260">{"9856068260"}</a>
                       </p>
                       <p className="text-slate-500 font-medium text-sm mt-0.5 hover:text-green-600 transition-colors">
-                        <a href="tel:+9779827161010">{"+977 982-7161010"}</a>
+                        <a href="tel:+9779827161010">{"9827161010"}</a>
                       </p>
                     </div>
                   </div>

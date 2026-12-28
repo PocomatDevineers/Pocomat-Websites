@@ -17,7 +17,7 @@
 .dark .pc-team-icon-button:hover,.dark .pc-team-profile-control:hover{border-color:#166534;background:#052e16;color:#86efac}
 .pc-team-icon-button:focus-visible,.pc-team-profile-control:focus-visible{outline:2px solid #22c55e;outline-offset:2px}
 @media(min-width:640px){.pc-team-icon-button{width:28px;height:28px}.pc-team-profile-control{min-height:0}}
-@media(min-width:1280px){.pc-team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(min-width:1280px){.pc-team-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.pc-team-grid.pc-team-grid--4{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .pc-team-banner{position:absolute;top:0;left:0;width:100%;height:112px;background:radial-gradient(circle at 15% 20%,rgba(167,243,208,0.35),transparent 55%),radial-gradient(circle at 85% 15%,rgba(45,212,191,0.35),transparent 50%),linear-gradient(135deg,#065f46 0%,#059669 52%,#0d9488 100%);border-bottom:1px solid rgba(255,255,255,0.22);transition:filter 320ms ease}
 .pc-team-card:hover .pc-team-banner{filter:saturate(1.08)}
 .pc-team-banner-dots{position:absolute;inset:0;opacity:0.22;background-image:radial-gradient(circle,rgba(255,255,255,0.9) 1px,transparent 1px);background-size:16px 16px;pointer-events:none}

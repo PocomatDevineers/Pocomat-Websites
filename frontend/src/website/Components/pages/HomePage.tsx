@@ -73,7 +73,7 @@ export default function HomePage() {
               </div>
               <div className="devineers-hero-stats">
                 <div className="devineers-stat">
-                  <span className="devineers-stat-num">{"25+"}</span>
+                  <span className="devineers-stat-num">{"20+"}</span>
                   <span className="devineers-stat-label">
                     {"Projects Launched"}
                   </span>
@@ -537,7 +537,7 @@ export default function HomePage() {
                 </p>
                 <div className="flex items-baseline gap-3 mb-4">
                   <span className="text-5xl md:text-6xl font-extrabold text-white">
-                    {"50+"}
+                    {"20+"}
                   </span>
                   <span className="text-green-200 font-medium">
                     {"Projects Delivered"}
@@ -1559,7 +1559,7 @@ export default function HomePage() {
                 }
               </p>
             </div>
-            <TeamGrid limit={3} />
+            <TeamGrid limit={4} />
             <div className="text-center mt-10">
               <Link
                 className="inline-flex items-center gap-2 bg-green-600 hover:bg-green-700 text-white font-semibold px-5 py-2.5 rounded-xl text-sm transition-all shadow-md hover:shadow-lg"
@@ -1625,7 +1625,7 @@ export default function HomePage() {
                     <div className="p-2 bg-white/5 rounded-lg border border-white/10">
                       <ReferenceIcon name="4b279a05dedca0" />
                     </div>
-                    <span>{"+977 982-7161010"}</span>
+                    <span>{"9827161010"}</span>
                   </a>
                   <a
                     href="mailto:devineers@pocomat.com"

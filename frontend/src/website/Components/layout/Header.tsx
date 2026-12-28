@@ -860,7 +860,7 @@ export function Header() {
               <div className="flex items-center gap-6">
                 <div className="flex items-center gap-2">
                   <ReferenceIcon name="bd72a0d56947a4" />
-                  <span>{"9856068260 / +977 982-7161010"}</span>
+                  <span>{"9856068260 / 9827161010"}</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <ReferenceIcon name="4eea8717873154" />
