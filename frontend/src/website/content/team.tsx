@@ -281,14 +281,16 @@ export function TeamCard({
     <article className="pc-team-card-gallery">
       {galleryImage}
       <div className="pc-team-gallery-body">
-        <h3>{member.name}</h3>
-        <p>{member.role}</p>
+        <div className="pc-team-gallery-meta">
+          <h3>{member.name}</h3>
+          <p>{member.role}</p>
+          {links.length > 0 && (
+            <div className="pc-team-gallery-socials">{socialLinks}</div>
+          )}
+        </div>
         <div className="pc-team-gallery-footer">
           <span>Pokhara</span>
-          <div className="pc-team-gallery-actions">
-            {socialLinks}
-            {profileButton}
-          </div>
+          <div className="pc-team-gallery-actions">{profileButton}</div>
         </div>
       </div>
     </article>
